@@ -100,8 +100,11 @@ return `<button class="btn" id="ecancel">← 返回（輸入後自動儲存）</
 <input data-af="1" id="et" placeholder="時間（例：10:30、中午、晚餐）" value="${e(s.t)}"><input data-af="1" id="en" placeholder="名稱" value="${e(s.n)}"><input data-af="1" id="ea" placeholder="地址／Google 地圖搜尋字" value="${e(s.a)}"><input data-af="1" id="etr" placeholder="前往此站的車程（例：約20分）" value="${e(s.tr||"")}"><input data-af="1" id="ex" placeholder="備註（集合、停留時間…）" value="${e(s.x||"")}"><input data-af="1" id="el" placeholder="資訊連結（http 開頭，選填）" value="${e(s.link||"")}">
 <label style="display:block;margin:6px 0"><input data-af="1" type="checkbox" id="ec" style="width:auto" ${s.c?"checked":""}> 標記為集合／出發</label>
 <button class="btn p" id="esave">完成</button>${edt.new?"":'<button class="btn" id="edel" style="color:#c0392b">刪除這個行程</button>'}</div>`}
+function dayText(){const d=D[day];let o=`📅 ${d.k}（${d.w}）沖繩行程\n`;d.i.forEach(s=>{o+=`\n${s.t?s.t+" ":""}${s.n}${s.c?" 〔集合/出發〕":""}\n`;if(s.x)o+=`　📝 ${s.x}\n`;if(s.tr)o+=`　🚗 前往此站：${s.tr}\n`;if(s.a)o+=`　📍 ${mq(s.a)}\n`;if(s.link)o+=`　ℹ️ ${s.link}\n`});return o.trim()}
+async function copyTxt(x){try{await navigator.clipboard.writeText(x);return true}catch(_){const a=document.createElement("textarea");a.value=x;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,x.length);let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+async function expDay(){const d=D[day],txt=dayText(),title=`${d.k}（${d.w}）沖繩行程`;if(navigator.share){try{await navigator.share({title,text:txt});return}catch(x){if(x&&x.name=="AbortError")return}}toast(await copyTxt(txt)?"已複製本日行程，可貼到 LINE 或備忘錄":"無法複製，請長按選取文字")}
 function trip(){const d=D[day];let h=`<div class="days">${D.map((x,i)=>`<button class="${i==day?"on":""}" data-d="${i}">${x.k}(${x.w})</button>`).join("")}</div>`;
-h+=`<div class="mu">👆 點一下行程可看詳細內容</div><div class="flag">🌤️ 當地天氣：<a target="_blank" href="https://www.google.com/search?q=${encodeURIComponent((day<2?"石垣島":"那霸")+" 今日天氣")}">查看${day<2?"石垣島":"那霸"}今日天氣與氣溫</a>（App 無法直接連網取得即時資料）</div>`;
+h+=`<div style="margin:8px 0"><button class="btn p" id="eexp">📤 匯出本日行程</button></div><div class="mu">👆 點一下行程可看詳細內容</div><div class="flag">🌤️ 當地天氣：<a target="_blank" href="https://www.google.com/search?q=${encodeURIComponent((day<2?"石垣島":"那霸")+" 今日天氣")}">查看${day<2?"石垣島":"那霸"}今日天氣與氣溫</a>（App 無法直接連網取得即時資料）</div>`;
 d.i.forEach((s,i)=>{const nx=d.i[i+1],pv=d.i[i-1];h+=`<div class="card tap ${s.c?"next":""}" data-i="${i}"><span class="t">${e(s.t)}</span> <b>${e(s.n)}</b>${s.c?" 〔集合/出發〕":""}
 ${s.x?`<div class="mu">${e(s.x)}</div>`:""}${s.tr?`<div class="mu">🚗 前往此站：${e(s.tr)}（預估，實際請按「路線」）</div>`:""}<div class="mu">📮 ${e(s.a)}　☎️ 電話請見 Google 地圖</div>
 <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${mapLink(s.a)}${pv?mapLink(s.a,pv.a):""}${s.link?`<a class="btn" target="_blank" href="${e(s.link)}">ℹ️ 資訊</a>`:""}</div>
@@ -178,6 +181,7 @@ if(t.id=="ecancel"){edt=null;render()}
 if(t.id=="esave"){const n=$("#en").value.trim();if(!n){toast("請填名稱");return}const it={t:$("#et").value.trim(),n,a:$("#ea").value.trim()||n};const tr=$("#etr").value.trim(),x=$("#ex").value.trim(),l=$("#el").value.trim();if(tr)it.tr=tr;if(x)it.x=x;if(/^https?:\/\//.test(l))it.link=l;if($("#ec").checked)it.c=1;
 const arr=D[day].i;if(edt.new)arr.splice(edt.idx,0,it);else arr[edt.idx]=it;edt=null;det=-1;render();await saveDay()}
 if(t.id=="edel"){if(confirm("確定刪除這個行程？所有人都會看到刪除。")){D[day].i.splice(edt.idx,1);edt=null;det=-1;render();await saveDay()}}
+if(t.id=="eexp"){await expDay();return}
 if(t.id=="ereset"){if(confirm("還原本日行程為最初版本？所有人都會被還原。")){D[day].i=JSON.parse(JSON.stringify(DEF[day]));det=-1;render();if(window.FB){try{await FB.remove(FB.ref(FB.db,`rooms/${FB.ROOM}/itin/d${day}`))}catch(x){toast("同步失敗："+(x.code||x.message))}}}}
 if(d.mv){const j=det+ +d.mv,arr=D[day].i;if(j>=0&&j<arr.length){[arr[det],arr[j]]=[arr[j],arr[det]];det=j;render();await saveDay()}}
 if(t.id=="ps"){const v=$("#pn").value;if(/^\d{4,6}$/.test(v)){localStorage.pin=hs(v);unl=true;render()}else $("#pm").textContent="請輸入 4–6 位數字"}
