@@ -48,11 +48,11 @@ const IC = {
 function typ(s) {
   const n = s.n, all = n + (s.x || "");
   if (/航|NH1770|IT736|MM9/.test(n)) return "air";
-  if (s.t == "住宿" || /寄放|辦理入住|放行李/.test(n)) return "hotel";
+  if (s.t == "住宿" || /寄放|入住|放行李/.test(n)) return "hotel";
   if (/海豚/.test(n)) return "dolphin";
   if (/燈籠/.test(n)) return "lantern";
   if (/星巴克|咖啡/.test(n)) return "coffee";
-  if (/包車/.test(n)) return "car";
+  if (/包車|租車|自駕/.test(n)) return "car";
   if (/幻影島|竹富|離島碼頭/.test(n)) return "ship";
   if (/宮|寺|大社|神社/.test(n) && !/飯/.test(n)) return "shrine";
   if (/國際通|PARCO|市場|Mall|購物|MaxValu|超市|逛街/.test(n) && !/餐/.test(n)) return "cart";
@@ -88,7 +88,7 @@ function notes(x) {
 const WK = { "日": ["日", "Sun"], "一": ["月", "Mon"], "二": ["火", "Tue"], "三": ["水", "Wed"], "四": ["木", "Thu"], "五": ["金", "Fri"], "六": ["土", "Sat"] };
 const TITLE = {
   "12/18": ["石垣島", "抵達石垣・幻影島＋竹富島"],
-  "12/19": ["石垣島", "川平灣一日遊"],
+  "12/19": ["石垣島", "自駕：川平灣・玉取崎・八重山村・鍾乳洞"],
   "12/20": ["石垣 → 那霸", "飛往沖繩本島・波上宮・國際通"],
   "12/21": ["沖繩本島北部", "包車：古宇利・海豚・琉球燈籠節"],
   "12/22": ["那霸 → 桃園", "回家囉"],
