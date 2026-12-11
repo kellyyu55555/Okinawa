@@ -104,7 +104,7 @@ function dayPage(d, n) {
   <div class="ico">${IC[ty]}</div>
   <div class="bd">
     <h3>${clock ? `<time>${e(s.t)}</time>` : s.t ? `<span class="tag">${e(s.t)}</span>` : ""}<span class="nm">${e(s.n)}</span>${s.c ? `<span class="meet">${IC.flag}集合・出發</span>` : ""}</h3>
-    ${leg(s.tr, s.a && s.a !== s.n ? s.a : "")}
+    ${leg(s.tr, s.a && !s.a.includes(s.n) && !s.n.includes(s.a) && !/地址：/.test(s.x || "") ? s.a : "")}
     ${notes(priv(s.n).length ? (s.x || "").split("；").map(p => p.replace(/[，,]?[^，,；]*請見訂(位|單)截圖/, "")).filter(Boolean).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
   </div>
 </section>`;
@@ -173,7 +173,7 @@ const back = `<article class="back"><div class="bk-in">${IC.spark}<p>めんそ�
 
 /* ---------- 樣式 ---------- */
 const CSS = `
-@page{size:148mm 210mm;margin:11mm 10mm 13mm;background:#fbf3e6;
+@page{size:148mm 210mm;margin:10mm;background:#fbf3e6;
   @bottom-center{content:counter(page);font:600 8.5pt "Kalam","Huninn",sans-serif;color:#c9565f;}}
 @page cover{margin:0;@bottom-center{content:none}}
 @page back{margin:0;@bottom-center{content:none}}
@@ -307,7 +307,8 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 
 /* 細項字級 13pt（Kelly 指定） */
 const DETAIL_CSS = `
-.day .ck li,.day .ck li.sub,.day .ck li.num{font-size:13pt;line-height:1.4}
+.day .ck li,.day .ck li.sub,.day .ck li.num{font-size:13pt;line-height:1.32;margin:0}
+.day .stop{padding-bottom:1.8mm}
 .day .ck .i{font-size:5mm;margin-top:.8mm}.day .ck li.sub i{margin-top:3mm;width:1.6mm;height:1.6mm}
 .day .ck li.num b{width:6mm}.day .ck li.sub{padding-left:11mm}.day .ck li.num{padding-left:6mm}
 .day .leg{font-size:13pt;gap:1mm 2mm}.day .leg>.i{font-size:6mm}.day .leg .lr{font-size:13pt;padding-left:8mm}
@@ -316,6 +317,7 @@ const DETAIL_CSS = `
 .day .addr{font-size:13pt}.day .addr .i{font-size:4.6mm}
 .day .conf{font-size:13pt;padding:.8mm 2.6mm}.day .conf .i{font-size:4.6mm}
 .day .meet{font-size:10pt}
+.day .stop{break-inside:auto}.day .stop h3,.day .stop .leg{break-after:avoid;break-inside:avoid}.day .ck li{break-inside:avoid}.day .conf{break-inside:avoid}
 `;
 
 /* ---------- 組合 ---------- */
@@ -373,7 +375,7 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
     // 每日行程自動縮放：剛好超出一點點的，縮小到剛好塞滿整頁
     await page.evaluate(() => {
-      const mm = 96 / 25.4, H = (210 - 24) * mm;
+      const mm = 96 / 25.4, H = (210 - 20) * mm;
       for (const a of document.querySelectorAll("article.day")) {
         const h = a.getBoundingClientRect().height, n = h / H;
         const target = Math.max(1, Math.round(n + 0.2));
@@ -387,8 +389,8 @@ async function main() {
   const { PDFDocumentCount } = { PDFDocumentCount: b => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length };
   let n = PDFDocumentCount(await render(0));
   const MAX_MEMO = 1; // Kelly 只要 1 頁旅行筆記，不再補成 4 的倍數
-  const pad = Math.min((4 - (n % 4)) % 4, MAX_MEMO);
-  if (pad) n = PDFDocumentCount(await render(pad));
+  const pad = MAX_MEMO;
+  n = PDFDocumentCount(await render(pad));
   await browser.close();
   console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad} 頁筆記）`);
 }
