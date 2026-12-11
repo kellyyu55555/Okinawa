@@ -12,7 +12,7 @@
 node booklet/build.mjs
 ```
 
-需要 Node 18+ 和 Playwright（Chromium）。字型（粉圓 Huninn、Kalam）會從 Google Fonts 下載只含用到字元的子集，存到 `booklet/fonts/`；離線時會沿用舊的子集。總頁數會自動補「旅行筆記」頁，湊成 4 的倍數，方便騎馬釘裝訂。
+需要 Node 18+ 和 Playwright（Chromium）。字型（粉圓 Huninn、Kalam）會從 Google Fonts 下載只含用到字元的子集，存到 `booklet/fonts/`（不提交到 repo）；離線時會沿用本機舊的子集。總頁數會自動補「旅行筆記」頁，湊成 4 的倍數，方便騎馬釘裝訂。
 
 注意：App 裡大家同步修改的行程存在雲端資料庫，不在 `trip.html`；手冊只用 `trip.html` 內建的預設行程。
 
