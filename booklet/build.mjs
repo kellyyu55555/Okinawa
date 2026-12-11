@@ -222,13 +222,13 @@ article:first-child{break-before:auto}
 /* 時間軸 */
 .tl{position:relative}
 .stop{display:flex;gap:2.6mm;position:relative;break-inside:avoid;padding-bottom:2.4mm}
-.stop::before{content:"";position:absolute;left:3.7mm;top:8.2mm;bottom:-.4mm;border-left:1.3mm solid var(--soft);border-radius:1mm}
+.stop::before{content:"";position:absolute;left:4.1mm;top:9mm;bottom:-.4mm;border-left:1.3mm solid var(--soft);border-radius:1mm}
 .stop:last-child::before{display:none}
-.ico{width:7.6mm;height:7.6mm;flex:none;color:var(--red);display:grid;place-items:center;font-size:7mm;position:relative;z-index:1}
+.ico{width:8.4mm;height:8.4mm;flex:none;color:var(--red);display:grid;place-items:center;font-size:7.8mm;position:relative;z-index:1}
 .bd{flex:1;min-width:0;padding-top:.6mm}
-h3{margin:0;font-size:10.4pt;line-height:1.35;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2mm}
-h3 time{font:700 11pt "Kalam","Huninn",sans-serif;color:var(--tx);letter-spacing:.02em}
-.tag{font-size:7.8pt;color:#fff;background:var(--pink);border-radius:99px;padding:.2mm 2.2mm;align-self:center}
+h3{margin:0;font-size:16pt;line-height:1.3;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2mm}
+h3 time{font:700 16pt "Kalam","Huninn",sans-serif;color:var(--tx);letter-spacing:.02em}
+.tag{font-size:10pt;color:#fff;background:var(--pink);border-radius:99px;padding:.2mm 2.2mm;align-self:center}
 .meet{display:inline-flex;align-items:center;gap:.8mm;font-size:7.4pt;color:var(--red);border:1px solid var(--red);border-radius:99px;padding:0 1.8mm;align-self:center;font-weight:400}
 .leg{margin:1mm 0 .6mm;border:1.2px dashed #c9a49c;border-radius:2.2mm;padding:1mm 2.4mm;display:flex;flex-wrap:wrap;align-items:center;gap:1mm 1.6mm;font-size:8.4pt;color:var(--tx);background:rgba(255,255,255,.35)}
 .leg>.i{font-size:4.6mm;color:var(--red)}
@@ -365,7 +365,7 @@ async function main() {
         const h = a.getBoundingClientRect().height, n = h / H;
         const target = Math.max(1, Math.round(n + 0.2));
         const z = Math.min(1, (target * H * (target > 1 ? 0.84 : 0.97)) / h);
-        if (z < 1 && z > 0.76) { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
+        if (false && z < 1 && z > 0.76) /* 主標題固定 16pt，不再縮放 */ { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
       }
     });
     return page.pdf({ path: pdfFile, preferCSSPageSize: true, printBackground: true });
