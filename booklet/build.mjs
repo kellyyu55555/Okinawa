@@ -305,13 +305,26 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 .lines i{display:block;height:9mm;border-bottom:1px dashed var(--line)}
 `;
 
+/* 細項字級 13pt（Kelly 指定） */
+const DETAIL_CSS = `
+.day .ck li,.day .ck li.sub,.day .ck li.num{font-size:13pt;line-height:1.4}
+.day .ck .i{font-size:5mm;margin-top:.8mm}.day .ck li.sub i{margin-top:3mm;width:1.6mm;height:1.6mm}
+.day .ck li.num b{width:6mm}.day .ck li.sub{padding-left:11mm}.day .ck li.num{padding-left:6mm}
+.day .leg{font-size:13pt;gap:1mm 2mm}.day .leg>.i{font-size:6mm}.day .leg .lr{font-size:13pt;padding-left:8mm}
+.day .leg .ar small{font-size:10pt}.day .arr{width:14mm;height:3mm}
+.day .la{font-size:13pt}.day .la .i{font-size:4.6mm}
+.day .addr{font-size:13pt}.day .addr .i{font-size:4.6mm}
+.day .conf{font-size:13pt;padding:.8mm 2.6mm}.day .conf .i{font-size:4.6mm}
+.day .meet{font-size:10pt}
+`;
+
 /* ---------- 組合 ---------- */
 function html(fontCss = "", pad = 0) {
   const body = [cover, overview, ...D.map((d, i) => dayPage(d, i + 1)), flights, transport, bookings, coupons, shopping, japanese, packing,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}</style></head>
 <body>${body}</body></html>`;
 }
 
