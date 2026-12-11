@@ -358,7 +358,7 @@ async function main() {
         const h = a.getBoundingClientRect().height, n = h / H;
         const target = Math.max(1, Math.round(n + 0.2));
         const z = Math.min(1, (target * H * (target > 1 ? 0.9 : 0.97)) / h);
-        if (z < 1 && z > 0.8) { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
+        if (z < 1 && z > 0.76) { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
       }
     });
     return page.pdf({ path: pdfFile, preferCSSPageSize: true, printBackground: true });
