@@ -373,7 +373,8 @@ async function main() {
   // 先算頁數，再補筆記頁讓總頁數是 4 的倍數（方便騎馬釘裝訂）
   const { PDFDocumentCount } = { PDFDocumentCount: b => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length };
   let n = PDFDocumentCount(await render(0));
-  const pad = (4 - (n % 4)) % 4 || 0;
+  const MAX_MEMO = 1; // Kelly 只要 1 頁旅行筆記，不再補成 4 的倍數
+  const pad = Math.min((4 - (n % 4)) % 4, MAX_MEMO);
   if (pad) n = PDFDocumentCount(await render(pad));
   await browser.close();
   console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad} 頁筆記）`);
