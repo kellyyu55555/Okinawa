@@ -76,7 +76,12 @@ function leg(tr, addr = "") {
 /* 備註拆成勾選點 */
 function notes(x) {
   if (!x) return "";
-  return `<ul class="ck">${x.split(/；/).map(p => p.trim()).filter(Boolean).map(p => `<li class="${/⚠️|請先確認|需預約|要訂位/.test(p) ? "warn" : ""}">${IC.check}<span>${e(p.replace(/^⚠️\s*/, ""))}</span></li>`).join("")}</ul>`;
+  return `<ul class="ck">${x.split(/；/).map(p => p.trim()).filter(Boolean).map(p => {
+    if (/^－/.test(p)) return `<li class="sub"><i></i><span>${e(p.replace(/^－\s*/, ""))}</span></li>`;
+    const m = p.match(/^([①-⑳])\s*(.*)$/);
+    if (m) return `<li class="num"><b>${m[1]}</b><span>${e(m[2])}</span></li>`;
+    return `<li class="${/⚠️|請先確認|需預約|要訂位/.test(p) ? "warn" : ""}">${IC.check}<span>${e(p.replace(/^⚠️\s*/, ""))}</span></li>`;
+  }).join("")}</ul>`;
 }
 
 const WK = { "日": ["日", "Sun"], "一": ["月", "Mon"], "二": ["火", "Tue"], "三": ["水", "Wed"], "四": ["木", "Thu"], "五": ["金", "Fri"], "六": ["土", "Sat"] };
@@ -239,6 +244,8 @@ h3 time{font:700 11pt "Kalam","Huninn",sans-serif;color:var(--tx);letter-spacing
 .ck .i{color:#9bb08a;margin-top:.5mm;font-size:3.4mm}
 .ck li.warn span{color:var(--red)}
 .ck li.warn .i{color:var(--red)}
+.ck li.num{padding-left:4.6mm;font-weight:700;color:var(--tx)}.ck li.num b{color:var(--red);font-weight:700;width:3.6mm}
+.ck li.sub{padding-left:9mm;font-size:7.6pt;color:var(--mu)}.ck li.sub i{width:1.2mm;height:1.2mm;border-radius:50%;background:var(--pink);margin-top:1.8mm;flex:none}
 .addr{display:flex;align-items:center;gap:1mm;font-size:7.2pt;color:var(--mu);margin-top:.8mm}
 .addr .i{font-size:3.2mm;color:#d5a09f}
 
@@ -357,7 +364,7 @@ async function main() {
       for (const a of document.querySelectorAll("article.day")) {
         const h = a.getBoundingClientRect().height, n = h / H;
         const target = Math.max(1, Math.round(n + 0.2));
-        const z = Math.min(1, (target * H * (target > 1 ? 0.9 : 0.97)) / h);
+        const z = Math.min(1, (target * H * (target > 1 ? 0.84 : 0.97)) / h);
         if (z < 1 && z > 0.76) { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
       }
     });
