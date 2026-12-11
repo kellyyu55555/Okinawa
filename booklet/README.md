@@ -2,6 +2,9 @@
 
 `okinawa-booklet-a5.pdf` 是用 `../trip.html` 裡的行程、航班、住宿、交通、訂位、優惠券、日語和行李清單自動產生的 A5（148×210 mm）手冊。
 
+## 訂位確認號碼
+這個 repo 是公開的，所以確認號碼和訂位名不放在 `trip.html`。把它們寫在 `booklet/private.json`（已 gitignore），格式：`[{"match":"店名關鍵字","text":"確認號碼 …"}]`，產生的 PDF 才會印出來。產生的 PDF 也不提交到 repo。
+
 ## 重新產生
 行程改了之後，在 repo 根目錄執行：
 
