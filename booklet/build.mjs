@@ -13,7 +13,7 @@ import { extract } from "./extract.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const src = fs.readFileSync(path.join(here, "..", "trip.html"), "utf8");
-const { D, FL, HT, JP, BK, CP, DT, GT, PACK } = extract();
+const { D, FL, HT, JP, BK, CP, DT, GT, PACK, BUY } = extract();
 const IMM = (src.match(/const IMM=`([\s\S]*?)`;/) || [, ""])[1];
 const MEMBERS = ["ANITA", "Kelly", "小美", "宜宜"];
 const YEAR = 2026;
@@ -143,9 +143,18 @@ const transport = sec("交通建議", "TRANSPORT", `${DT.map(g => `<div class="t
 <div class="box"><h4>${IC.car}地面交通</h4>${GT.map(g => `<p>${e(g[0])}</p>`).join("")}</div>`);
 
 const bookings = sec("訂位清單", "RESERVATIONS", `<table class="bk"><thead><tr><th></th><th>日期</th><th>項目</th><th>備註</th></tr></thead><tbody>${BK.map(b => `<tr><td><i class="cb${/^已訂位/.test(b[4]) ? " on" : ""}"></i></td><td class="nw">${e(b[2])}<small>${e(b[1])}</small></td><td><b>${e(b[3])}</b></td><td class="${/⚠️/.test(b[4]) ? "wn" : ""}">${e(b[4].replace(/⚠️\s*/g, ""))}${priv(b[3]).map(t => `<small class="cf">${e(t)}</small>`).join("")}</td></tr>`).join("")}</tbody></table>
-<div class="fill"><span>訂位代號 / 備註</span>${"<i></i>".repeat(Math.max(1, 13 - BK.length))}</div>`);
+<div class="fill"><span>訂位代號 / 備註</span>${"<i></i>".repeat(Math.max(0, 10 - BK.length))}</div>`);
 
 const coupons = sec("優惠券", "COUPONS", `${CP.map(c => `<div class="cp"><h4>${IC.cart}${e(c[0])}</h4><p>${e(c[1])}</p><p class="note">${e(c[2].replace(/^⚠️\s*/, ""))}</p></div>`).join("")}<p class="hint">優惠券需在店內掃描條碼，請帶手機原圖出示，這裡只整理重點。</p>`);
+
+const BG = { "必買": ["cart", "必買推薦"], "店家": ["pin", "推薦店家"], "注意": ["flag", "注意事項"] };
+const buyKinds = [...new Set(["必買", "店家", "注意", ...BUY.map(r => r[0] || "其他")])];
+const shopping = sec("必買推薦 & 注意事項", "SHOPPING & TIPS", buyKinds.map(k => {
+  const rs = BUY.filter(r => (r[0] || "其他") == k);
+  if (!rs.length) return "";
+  const [ic, title] = BG[k] || ["check", k];
+  return `<div class="bg"><h4 class="bgh">${IC[ic]}${e(title)}</h4>${rs.map(r => `<div class="by ${k == "注意" ? "warn" : ""}"><div class="byh"><i class="cb"></i><b>${e(r[1])}</b>${r[4] ? `<span class="bd8">${e(r[4])}</span>` : ""}</div><div class="byw">${IC.pin}${e(r[2])}</div><p>${e(r[3])}</p></div>`).join("")}</div>`;
+}).join("") + `<div class="fill"><span>想買的東西 / 新發現</span>${"<i></i>".repeat(4)}</div>`);
 
 const JCAT = ["日常", "購物", "交通", "問路", "公共運輸"];
 const japanese = sec("旅遊日語", "JAPANESE", JCAT.map(c => `<div class="jg"><h4>${e(c)}</h4>${JP.filter(p => (p[3] || "日常") == c).map(p => `<div class="jp"><span class="zh">${e(p[0])}</span><span class="ja">${e(p[1])}</span><span class="ro">${e(p[2])}</span></div>`).join("")}</div>`).join(""), "jpp");
@@ -269,6 +278,13 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 .cp{border:1.2px dashed #c9a49c;border-radius:3mm;padding:2.6mm 3.2mm;margin-bottom:3mm;background:rgba(255,255,255,.35);break-inside:avoid}
 .cp p{margin:.4mm 0;font-size:8.4pt;line-height:1.55}.cp .note{color:var(--red);font-size:7.8pt}
 .hint{font-size:7.8pt;color:var(--mu)}
+.bg{margin-bottom:3mm}.bgh{color:var(--red);break-after:avoid}
+.by{border-bottom:1px dashed var(--line);padding:1.4mm 0 1.6mm;break-inside:avoid}
+.byh{display:flex;align-items:center;gap:1.8mm;font-size:9.2pt}.byh b{flex:1}
+.bd8{font:700 7.6pt "Kalam","Huninn",sans-serif;color:#fff;background:var(--pink);border-radius:99px;padding:0 2mm}
+.byw{display:flex;align-items:center;gap:1mm;font-size:7.4pt;color:var(--mu);margin:.4mm 0 0 5.2mm}.byw .i{color:#d5a09f;font-size:3mm}
+.by p{margin:.3mm 0 0 5.2mm;font-size:8pt;line-height:1.5;color:#5b4a42}
+.by.warn p{color:var(--red)}
 .jg{margin-bottom:2.6mm}.jg h4{break-after:avoid}
 .jg h4{background:var(--red);color:#fdf3e8;display:inline-block;border-radius:99px;padding:.3mm 3mm;font-size:8.6pt;margin-bottom:1mm}
 .jp{display:grid;grid-template-columns:31mm 1fr;column-gap:3mm;padding:.7mm 0;border-bottom:1px dashed #e6c9c4;break-inside:avoid}
@@ -284,7 +300,7 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 
 /* ---------- 組合 ---------- */
 function html(fontCss = "", pad = 0) {
-  const body = [cover, overview, ...D.map((d, i) => dayPage(d, i + 1)), flights, transport, bookings, coupons, japanese, packing,
+  const body = [cover, overview, ...D.map((d, i) => dayPage(d, i + 1)), flights, transport, bookings, coupons, shopping, japanese, packing,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>

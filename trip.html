@@ -83,7 +83,7 @@ const mq=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponen
 let tab="trip",day=0,db=null,uid=null,members={},exps=[],cps=[],bks={},rinfo={},me={tickets:"",notes:"",pack:{}},rate=+(localStorage.rate||0.21),myName="";
 const now=new Date(),tk=String(now.getMonth()+1).padStart(2,"0")+"/"+String(now.getDate()).padStart(2,"0");
 if(D.findIndex(d=>d.k==tk)>=0)day=D.findIndex(d=>d.k==tk);
-const T=[["trip","📅","行程"],["go","✈️","交通住宿"],["bk","📝","訂位"],["cp","🎫","優惠"],["pay","💴","記帳"],["jp","🗣️","日語"],["me","👤","我的"]];
+const T=[["trip","📅","行程"],["go","✈️","交通住宿"],["bk","📝","訂位"],["cp","🎫","優惠"],["buy","🛍️","必買"],["pay","💴","記帳"],["jp","🗣️","日語"],["me","👤","我的"]];
 $("#nav").innerHTML=T.map(t=>`<button data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("");
 $("#nav").onclick=ev=>{const b=ev.target.closest("button");if(b){tab=b.dataset.t;det=-1;edt=null;led=null;render()}};
 function mapLink(a,o){return `<a class="btn" target="_blank" href="${o?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(a):mq(a)}">${o?"🧭 路線":"📍 地圖"}</a>`}
@@ -115,6 +115,7 @@ const IMM=`<h2>入境流程（參考）</h2><div class="card"><div class="mu">�
 function go(){const R=(k,f)=>lst(k).map((r,i)=>f(r,i)).join("");
 return `<h2>航班（共用）</h2>`+R("fl",(f,i)=>`<div class="card">${eb("fl",i)}<span class="t">${e(f[0])}</span> <b>${e(f[1])}</b><div class="mu">${e(f[2])}・行李 ${e(f[3])}</div><div class="mu">👥 ${e(f[4])}</div></div>`)+addb("fl")+`<h2>住宿</h2>`+R("ht",(f,i)=>`<div class="card">${eb("ht",i)}<span class="t">${e(f[0])}</span> <b>${e(f[1])}</b><div class="mu"><a target="_blank" href="${mq(f[1]||"")}">📍 地圖</a></div></div>`)+addb("ht")+IMM+`<h2>地面交通</h2>`+R("gt",(g,i)=>`<div class="card">${eb("gt",i)}${e(g[0])}</div>`)+addb("gt")+`<h2>各日交通建議（非包車日）</h2>`+R("dt",(g,i)=>`<div class="card">${eb("dt",i)}<span class="t">${e(g[0])}</span><div>${e(g[1])}</div></div>`)+addb("dt")+`<div style="margin:10px 0"><span class="mu">還原預設：</span><button class="btn" data-lr="dt">交通建議</button><button class="btn" data-lr="fl">航班</button><button class="btn" data-lr="ht">住宿</button><button class="btn" data-lr="gt">地面交通</button></div><div class="mu">所有人都可以新增或編輯，修改後全員同步。個人機票與訂位代號請放在「我的」頁。</div>`}
 const CP=[["BicCamera／KOJIMA","免稅10%＋藥品化妝品再享5% OFF；相機、手錶、家電、玩具7% OFF；日本清酒3% OFF（獺祭、八海山除外）。須同時掃描券上兩條條碼；部分商品不適用（如Apple、Grand Seiko等）。","⚠️ 券面有效期限至 2026/10/31，早於本團旅程，出發前請確認有沒有新版"],["EDION 愛電王","免稅最大10%；家電、手錶、相機、不鏽鋼真空杯7% OFF，或食品、藥品、化妝品5% OFF（擇一）。結帳前出示並掃描兩條條碼，不可與其他優惠併用。","⚠️ 券面有效期限至 2026/10/31，早於本團旅程，出發前請確認有沒有新版"],["札幌藥妝 Sapporo Drug Store","免稅10%＋5% BONUS；不含稅購物滿¥38,888以上，免稅10%＋7% BONUS。結帳前出示護照和優惠券，不能與其他優惠併用，部分商品不適用。","券面未標示期限，請至官網確認適用門市與期限：satudora-taxfree.jp"]];
+const BUY=[["必買","LAWSON 防潑水雨衣","LAWSON 便利商店","12 月沖繩常下雨，輕便雨衣帶著備用",""],["必買","UNIQLO 連帽羅紋T（フーデッドリブT）","UNIQLO（PARCO CITY 等）","日本 ¥1,290 起（截圖是 12/10 前的期間限定價，現場價格請確認）；台灣一件的錢在日本可買約 2.5 件；商品番號 496317",""],["必買","堀西萬能調味料 檸檬口味（ほりにし レモン）","超市、唐吉訶德","新口味，撒在炸雞上很好吃",""],["必買","伊藤園 matcha LOVE 透明抹茶飲（無糖）","便利商店、超市","台灣也有賣（約 NT$89），可以在日本比價",""],["必買","OHAYO 娟珊牛乳布丁（ジャージー牛乳プリン）","便利商店、超市、機場","帶回台灣的話一定要過安檢後再買，不然會被沒收；託運要用保冷袋",""],["必買","沖繩伴手禮點心","機場、國際通、超市","うちなークッキー、しまんちゅの恋人（Choco Decole Cookie）、雪塩さんど、雪塩ふぃなんしぇ、美らイユクッキー、ISHIYA 白巧克力、海人の恋人、新垣ちんすこう、お菓子なアイス屋さん",""],["必買","達摩寺透明御守","西來院 達磨寺","透明壓克力不倒翁御守，有紅色、彩虹兩款","12/21"],["必買","星巴克客製飲料（給店員看）","星巴克","ジョイフルメドレー ティー ラテ／キャラメルソース追加／ライト シロップ／エクストラ ミルク／ライト ホット／シロップ変更 ホワイトモカ（季節限定，可能已下架）","12/21"],["店家","世豊商店","地點待確認","Kelly 推薦，資料待補",""],["店家","DEGU 藥粧","那霸（地址待確認）","店不大但藥品齊全，有沖繩海帶芽，價格便宜；老闆會說國語，可以直接問症狀買藥",""],["店家","唐吉訶德：免費行李箱掛袋","唐吉訶德","單筆免稅消費滿 ¥20,000（未稅），每人限 1 個，不能合併收據；掃 QR Code 後到免稅櫃台領；2026/10/1–2027/6/30，送完為止",""],["店家","PARCO CITY 攻略","PARCO CITY","2F Fufu 有京喚羽、Milbon 沙龍洗護髮；3F ABC-MART 有 HOKA；UNIQLO 已經沒有送發熱衣；很多餐廳有海景。回程一般巴士 ¥360，不能刷西瓜卡；新都心站前接駁車 ¥300 只收現金、約 1 小時一班","12/21"],["注意","日本退稅新制（2026/11/1 起）","免稅店、機場","先付含稅價；同店同日未稅滿 ¥5,000；購買日起 90 天內要完成海關確認；回國當天先不要託運，到 Tax Refund Kiosk 掃護照，綠色通過、紅色要帶商品去人工檢查，確認完再託運；商品不能已使用；不是每家都能在機場退現金，購物時先問退款方式","12/22"],["注意","去機場叫車","國際通周邊","國際通飯店附近很多計程車在繞，用 DiDi 或 Uber 叫車更方便","12/22"]];
 const DT=[
 ["12/18（五）石垣島","機場→市區：計程車最方便（約30分，約¥3,110起，這是一台車的價格；4人加15kg行李可能要兩台或大型車，建議先確認）。路線公車4號／10號也到離島碼頭，約30–40分、¥500–540，但班次少、只收現金。市區內（公設市場、東橫INN、碼頭、晚餐）以步行為主，東橫INN步行12分到離島碼頭。"],
 ["12/19（六）石垣島","川平灣行程是團體巴士接送，不用另外安排。早上行李寄放東橫INN，14:35回碼頭後取行李，搭計程車去石垣海濱飯店（市區短程，我沒查車資，請用地圖確認距離）。晚餐公園茶屋也建議計程車或步行。"],
@@ -124,7 +125,7 @@ const DT=[
 ];
 const GT=[["12/19 石垣港離島碼頭步行約12分（東橫INN）"],["12/21 三八旅客包車（約10.5小時，需加時）：達摩寺→出雲大社沖繩分社→古宇利蝦蝦飯→星巴克名護海岸店→本部元氣村（微笑海豚）→讀谷燈籠節→PARCO CITY"]];
 const BKL=BK.map(b=>[b[2],b[1],b[3],b[4],/^已訂位/.test(b[4])?"已訂位":"未確認",""]);
-const LD={dt:{def:DT,h:["日期／主題","交通建議"]},fl:{def:FL,h:["日期（例：12/18）","航班","路線／時間","行李","搭乘者"]},ht:{def:HT,h:["日期","住宿名稱"]},gt:{def:GT,h:["地面交通說明"]},cp:{def:CP,h:["店家／名稱","優惠內容","備註（期限等）"]},bk:{def:BKL,h:["日期時間","類型（餐廳／門票／包車）","名稱","備註","狀態","訂位代號／人數／備註"]}};
+const LD={buy:{def:BUY,h:["類型（必買／店家／注意）","名稱","哪裡買／地點","說明","相關日期（選填）"]},dt:{def:DT,h:["日期／主題","交通建議"]},fl:{def:FL,h:["日期（例：12/18）","航班","路線／時間","行李","搭乘者"]},ht:{def:HT,h:["日期","住宿名稱"]},gt:{def:GT,h:["地面交通說明"]},cp:{def:CP,h:["店家／名稱","優惠內容","備註（期限等）"]},bk:{def:BKL,h:["日期時間","類型（餐廳／門票／包車）","名稱","備註","狀態","訂位代號／人數／備註"]}};
 let LV={},led=null;
 const lst=k=>LV[k]||LD[k].def;
 async function saveList(k){if(window.FB){try{await FB.set(FB.ref(FB.db,`rooms/${FB.ROOM}/lists/${k}`),JSON.stringify(lst(k)));return true}catch(x){toast("同步失敗："+(x.code||x.message));return false}}toast("目前離線，修改只存在這支手機");return false}
@@ -135,6 +136,8 @@ return `<button class="btn" id="lcancel">← 返回（輸入後自動儲存）</
 <button class="btn p" id="lsave">完成</button>${led.new?"":'<button class="btn" id="ldel" style="color:#c0392b">刪除</button>'}</div>`}
 function initLists(){if(!window.FB)return;FB.onValue(FB.ref(FB.db,`rooms/${FB.ROOM}/lists`),s=>{const v=s.val()||{};LV={};Object.keys(LD).forEach(k=>{if(v[k]){try{LV[k]=JSON.parse(v[k])}catch(x){}}});rerender()})}
 window.addEventListener("fbready",initLists);
+function buy(){const G={"必買":"🛍️ 必買推薦","店家":"📍 推薦店家","注意":"⚠️ 注意事項"},L=lst("buy"),ks=[...new Set(["必買","店家","注意",...L.map(r=>r[0]||"其他")])];
+return `<div class="mu">大家都可以新增或編輯，修改後全員同步。</div>`+ks.map(k=>{const rs=L.map((r,i)=>[r,i]).filter(([r])=>(r[0]||"其他")==k);return rs.length?`<h2>${e(G[k]||k)}</h2>`+rs.map(([r,i])=>`<div class="card">${eb("buy",i)}<b>${e(r[1])}</b>${r[4]?` <span class="t">${e(r[4])}</span>`:""}<div class="mu">📍 ${e(r[2])}</div><div>${e(r[3])}</div></div>`).join(""):""}).join("")+addb("buy")+`<div style="margin:10px 0"><button class="btn" data-lr="buy">還原預設清單</button></div>`}
 function cpn(){return `<div class="mu">優惠券需掃描條碼，請用原圖在店內出示；這裡只整理重點。所有人都可以新增或編輯。</div>`+lst("cp").map((c,i)=>`<div class="card">${eb("cp",i)}<b>${e(c[0])}</b><div>${e(c[1])}</div><div class="mu" style="margin-top:4px">${e(c[2])}</div></div>`).join("")+addb("cp")+` <button class="btn" data-lr="cp">↺ 還原預設</button>`}
 const J=x=>x.cur=="TWD"?x.amt/rate:x.amt;
 function bal(){const b={};Object.keys(members).forEach(k=>b[k]=0);exps.forEach(x=>{const p=(x.sp||[]).filter(k=>k in members);if(!p.length)return;b[x.by]=(b[x.by]||0)+J(x);p.forEach(k=>b[k]=(b[k]||0)-J(x)/p.length)});return b}
@@ -163,7 +166,7 @@ return `<div class="card"><b>我的機票／訂位代號</b><textarea id="tkt" r
 <div class="card"><b>個人筆記</b><textarea id="nt" rows="5">${e(me.notes)}</textarea></div><button class="btn" id="lk">🔒 鎖定</button>`}
 function render(){admUI();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
 const need=["pay","me","bk"].includes(tab)&&!db;
-$("#m").innerHTML=(showLogin&&!isAdm()?loginCard():"")+(need?`<div class="card">此功能需要登入 claude.ai 帳號後才能使用（共用與個人資料皆存於雲端）。</div>`:(led?listForm():tab=="trip"&&edt?editForm():tab=="trip"&&det>=0?detail():({trip,go,bk,cp:cpn,pay,jp,me:mine}[tab])()))}
+$("#m").innerHTML=(showLogin&&!isAdm()?loginCard():"")+(need?`<div class="card">此功能需要登入 claude.ai 帳號後才能使用（共用與個人資料皆存於雲端）。</div>`:(led?listForm():tab=="trip"&&edt?editForm():tab=="trip"&&det>=0?detail():({trip,go,bk,cp:cpn,buy,pay,jp,me:mine}[tab])()))}
 async function save(){if(db)try{await db.collection("data/users/"+uid).doc("me").set(me)}catch(x){}}
 document.addEventListener("click",async ev=>{const t=ev.target,d=t.dataset;
 if(d.le){const [k,i]=d.le.split(":");led={k,idx:+i};render();scrollTo(0,0)}

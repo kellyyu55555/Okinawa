@@ -4,7 +4,7 @@ import vm from "node:vm";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
-const NAMES = ["D", "FL", "HT", "JP", "BK", "CP", "DT", "GT", "PACK"];
+const NAMES = ["D", "FL", "HT", "JP", "BK", "CP", "DT", "GT", "PACK", "BUY"];
 function grab(src, name) {
   const start = src.indexOf(`const ${name}=`);
   if (start < 0) throw new Error("找不到 " + name);
