@@ -55,8 +55,9 @@ function typ(s) {
   if (/包車/.test(n)) return "car";
   if (/幻影島|竹富|離島碼頭/.test(n)) return "ship";
   if (/宮|寺|大社|神社/.test(n) && !/飯/.test(n)) return "shrine";
-  if (/餐|飯|冰|燒肉|茶屋|旬家|YAKINIKU|午|晚/.test(n)) return "food";
-  if (/國際通|PARCO|市場|Mall|購物/.test(n)) return "cart";
+  if (/國際通|PARCO|市場|Mall|購物|MaxValu|超市|逛街/.test(n) && !/餐/.test(n)) return "cart";
+  if (/餐|飯|冰|燒肉|茶屋|旬家|YAKINIKU|居酒屋|亭|午|晚/.test(n)) return "food";
+  if (/國際通|PARCO|市場|Mall|購物|MaxValu|超市|逛街/.test(n)) return "cart";
   return "pin";
 }
 const mode = t => /步行|走/.test(t) && !/單軌|計程車|車程/.test(t) ? "walk" : /單軌/.test(t) ? "train" : /船/.test(t) ? "ship" : "car";
@@ -104,7 +105,7 @@ function dayPage(d, n) {
   <div class="ico">${IC[ty]}</div>
   <div class="bd">
     <h3>${clock ? `<time>${e(s.t)}</time>` : s.t ? `<span class="tag">${e(s.t)}</span>` : ""}<span class="nm">${e(s.n)}</span>${s.c ? `<span class="meet">${IC.flag}集合・出發</span>` : ""}</h3>
-    ${leg(s.tr, s.a && s.a !== s.n ? s.a : "")}
+    ${leg(s.tr, s.a && !s.a.includes(s.n) && !s.n.includes(s.a) && !/地址：/.test(s.x || "") ? s.a : "")}
     ${notes(priv(s.n).length ? (s.x || "").split("；").map(p => p.replace(/[，,]?[^，,；]*請見訂(位|單)截圖/, "")).filter(Boolean).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
   </div>
 </section>`;
@@ -173,7 +174,7 @@ const back = `<article class="back"><div class="bk-in">${IC.spark}<p>めんそ�
 
 /* ---------- 樣式 ---------- */
 const CSS = `
-@page{size:148mm 210mm;margin:11mm 10mm 13mm;background:#fbf3e6;
+@page{size:148mm 210mm;margin:10mm;background:#fbf3e6;
   @bottom-center{content:counter(page);font:600 8.5pt "Kalam","Huninn",sans-serif;color:#c9565f;}}
 @page cover{margin:0;@bottom-center{content:none}}
 @page back{margin:0;@bottom-center{content:none}}
@@ -222,13 +223,13 @@ article:first-child{break-before:auto}
 /* 時間軸 */
 .tl{position:relative}
 .stop{display:flex;gap:2.6mm;position:relative;break-inside:avoid;padding-bottom:2.4mm}
-.stop::before{content:"";position:absolute;left:3.7mm;top:8.2mm;bottom:-.4mm;border-left:1.3mm solid var(--soft);border-radius:1mm}
+.stop::before{content:"";position:absolute;left:4.1mm;top:9mm;bottom:-.4mm;border-left:1.3mm solid var(--soft);border-radius:1mm}
 .stop:last-child::before{display:none}
-.ico{width:7.6mm;height:7.6mm;flex:none;color:var(--red);display:grid;place-items:center;font-size:7mm;position:relative;z-index:1}
+.ico{width:8.4mm;height:8.4mm;flex:none;color:var(--red);display:grid;place-items:center;font-size:7.8mm;position:relative;z-index:1}
 .bd{flex:1;min-width:0;padding-top:.6mm}
-h3{margin:0;font-size:10.4pt;line-height:1.35;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2mm}
-h3 time{font:700 11pt "Kalam","Huninn",sans-serif;color:var(--tx);letter-spacing:.02em}
-.tag{font-size:7.8pt;color:#fff;background:var(--pink);border-radius:99px;padding:.2mm 2.2mm;align-self:center}
+h3{margin:0;font-size:16pt;line-height:1.3;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2mm}
+h3 time{font:700 16pt "Kalam","Huninn",sans-serif;color:var(--tx);letter-spacing:.02em}
+.tag{font-size:10pt;color:#fff;background:var(--pink);border-radius:99px;padding:.2mm 2.2mm;align-self:center}
 .meet{display:inline-flex;align-items:center;gap:.8mm;font-size:7.4pt;color:var(--red);border:1px solid var(--red);border-radius:99px;padding:0 1.8mm;align-self:center;font-weight:400}
 .leg{margin:1mm 0 .6mm;border:1.2px dashed #c9a49c;border-radius:2.2mm;padding:1mm 2.4mm;display:flex;flex-wrap:wrap;align-items:center;gap:1mm 1.6mm;font-size:8.4pt;color:var(--tx);background:rgba(255,255,255,.35)}
 .leg>.i{font-size:4.6mm;color:var(--red)}
@@ -305,13 +306,29 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 .lines i{display:block;height:9mm;border-bottom:1px dashed var(--line)}
 `;
 
+/* 細項字級 13pt（Kelly 指定） */
+const DETAIL_CSS = `
+.day .ck li,.day .ck li.sub,.day .ck li.num{font-size:13pt;line-height:1.32;margin:0}
+.day .stop{padding-bottom:1.2mm}.day .leg{margin:.8mm 0 .4mm}
+.day .ck .i{font-size:5mm;margin-top:.8mm}.day .ck li.sub i{margin-top:3mm;width:1.6mm;height:1.6mm}
+.day .ck li.num b{width:6mm}.day .ck li.sub{padding-left:11mm}.day .ck li.num{padding-left:6mm}
+.day .leg{font-size:13pt;gap:1mm 2mm}.day .leg>.i{font-size:6mm}.day .leg .lr{font-size:13pt;padding-left:8mm}
+.day .leg .ar small{font-size:10pt}.day .arr{width:14mm;height:3mm}
+.day .la{font-size:13pt}.day .la .i{font-size:4.6mm}
+.day .addr{font-size:13pt}.day .addr .i{font-size:4.6mm}
+.day .conf{font-size:13pt;padding:.8mm 2.6mm}.day .conf .i{font-size:4.6mm}
+.day .meet{font-size:10pt}
+.day .dh{margin-bottom:1.5mm}.day .place{margin-top:1mm}.day .swash{margin-top:.4mm}
+.day .stop{break-inside:auto}.day .stop h3{break-after:avoid}.day .stop .leg{break-inside:avoid}.day .ck li{break-inside:avoid}.day .conf{break-inside:avoid}
+`;
+
 /* ---------- 組合 ---------- */
 function html(fontCss = "", pad = 0) {
   const body = [cover, overview, ...D.map((d, i) => dayPage(d, i + 1)), flights, transport, bookings, coupons, shopping, japanese, packing,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}</style></head>
 <body>${body}</body></html>`;
 }
 
@@ -360,12 +377,12 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
     // 每日行程自動縮放：剛好超出一點點的，縮小到剛好塞滿整頁
     await page.evaluate(() => {
-      const mm = 96 / 25.4, H = (210 - 24) * mm;
+      const mm = 96 / 25.4, H = (210 - 20) * mm;
       for (const a of document.querySelectorAll("article.day")) {
         const h = a.getBoundingClientRect().height, n = h / H;
         const target = Math.max(1, Math.round(n + 0.2));
         const z = Math.min(1, (target * H * (target > 1 ? 0.84 : 0.97)) / h);
-        if (z < 1 && z > 0.76) { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
+        if (false && z < 1 && z > 0.76) /* 主標題固定 16pt，不再縮放 */ { a.style.zoom = z.toFixed(3); a.style.width = (128 / z).toFixed(2) + "mm"; }
       }
     });
     return page.pdf({ path: pdfFile, preferCSSPageSize: true, printBackground: true });
@@ -373,8 +390,9 @@ async function main() {
   // 先算頁數，再補筆記頁讓總頁數是 4 的倍數（方便騎馬釘裝訂）
   const { PDFDocumentCount } = { PDFDocumentCount: b => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length };
   let n = PDFDocumentCount(await render(0));
-  const pad = (4 - (n % 4)) % 4 || 0;
-  if (pad) n = PDFDocumentCount(await render(pad));
+  const MAX_MEMO = 1; // Kelly 只要 1 頁旅行筆記，不再補成 4 的倍數
+  const pad = MAX_MEMO;
+  n = PDFDocumentCount(await render(pad));
   await browser.close();
   console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad} 頁筆記）`);
 }
