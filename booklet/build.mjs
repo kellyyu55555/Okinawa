@@ -17,6 +17,9 @@ const { D, FL, HT, JP, BK, CP, DT, GT, PACK } = extract();
 const IMM = (src.match(/const IMM=`([\s\S]*?)`;/) || [, ""])[1];
 const MEMBERS = ["ANITA", "Kelly", "小美", "宜宜"];
 const YEAR = 2026;
+// 確認號碼等不放進公開 repo：寫在 booklet/private.json（已 gitignore），格式 [{"match":"店名關鍵字","text":"確認號碼 …"}]
+const PRIV = (() => { try { return JSON.parse(fs.readFileSync(path.join(here, "private.json"), "utf8")); } catch { return []; } })();
+const priv = name => PRIV.filter(p => name.includes(p.match)).map(p => p.text);
 
 const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -97,7 +100,7 @@ function dayPage(d, n) {
   <div class="bd">
     <h3>${clock ? `<time>${e(s.t)}</time>` : s.t ? `<span class="tag">${e(s.t)}</span>` : ""}<span class="nm">${e(s.n)}</span>${s.c ? `<span class="meet">${IC.flag}集合・出發</span>` : ""}</h3>
     ${leg(s.tr, s.a && s.a !== s.n ? s.a : "")}
-    ${notes(s.x)}
+    ${notes(priv(s.n).length ? (s.x || "").split("；").filter(p => !/請見訂位截圖/.test(p)).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
   </div>
 </section>`;
   }).join("\n");
@@ -139,7 +142,7 @@ const flights = sec("航班與入境", "FLIGHTS", `${FL.map(f => `<div class="fl
 const transport = sec("交通建議", "TRANSPORT", `${DT.map(g => `<div class="tp"><h4>${IC[g[0].includes("通用") ? "check" : "car"]}${e(g[0])}</h4><p>${e(g[1])}</p></div>`).join("")}
 <div class="box"><h4>${IC.car}地面交通</h4>${GT.map(g => `<p>${e(g[0])}</p>`).join("")}</div>`);
 
-const bookings = sec("訂位清單", "RESERVATIONS", `<table class="bk"><thead><tr><th></th><th>日期</th><th>項目</th><th>備註</th></tr></thead><tbody>${BK.map(b => `<tr><td><i class="cb"></i></td><td class="nw">${e(b[2])}<small>${e(b[1])}</small></td><td><b>${e(b[3])}</b></td><td class="${/⚠️/.test(b[4]) ? "wn" : ""}">${e(b[4].replace(/⚠️\s*/g, ""))}</td></tr>`).join("")}</tbody></table>
+const bookings = sec("訂位清單", "RESERVATIONS", `<table class="bk"><thead><tr><th></th><th>日期</th><th>項目</th><th>備註</th></tr></thead><tbody>${BK.map(b => `<tr><td><i class="cb${/^已訂位/.test(b[4]) ? " on" : ""}"></i></td><td class="nw">${e(b[2])}<small>${e(b[1])}</small></td><td><b>${e(b[3])}</b></td><td class="${/⚠️/.test(b[4]) ? "wn" : ""}">${e(b[4].replace(/⚠️\s*/g, ""))}${priv(b[3]).map(t => `<small class="cf">${e(t)}</small>`).join("")}</td></tr>`).join("")}</tbody></table>
 <div class="fill"><span>訂位代號 / 備註</span>${"<i></i>".repeat(5)}</div>`);
 
 const coupons = sec("優惠券", "COUPONS", `${CP.map(c => `<div class="cp"><h4>${IC.cart}${e(c[0])}</h4><p>${e(c[1])}</p><p class="note">${e(c[2].replace(/^⚠️\s*/, ""))}</p></div>`).join("")}<p class="hint">優惠券需在店內掃描條碼，請帶手機原圖出示，這裡只整理重點。</p>`);
@@ -257,6 +260,9 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 .bk th{text-align:left;color:var(--red);font-weight:700;border-bottom:1.4px solid var(--red);padding:1mm}
 .bk td{border-bottom:1px dashed var(--line);padding:1.5mm 1mm;vertical-align:top;line-height:1.4}
 .bk td.wn{color:var(--red)}
+.bk td small.cf{color:var(--red);font-size:7.2pt}
+.cb.on{background:var(--red);box-shadow:inset 0 0 0 .6mm #fbf3e6}
+.conf{display:inline-flex;align-items:center;gap:1.2mm;margin-top:.8mm;font-size:7.8pt;color:#fff;background:var(--red);border-radius:1.6mm;padding:.5mm 2.2mm}.conf .i{font-size:3.2mm}
 .bk td.nw{white-space:nowrap;color:var(--red)}.bk td small{display:block;color:var(--mu);font-size:6.8pt}
 .cb{display:inline-block;width:3.4mm;height:3.4mm;border:1.3px solid var(--red);border-radius:.8mm;flex:none;vertical-align:-.5mm}
 .fill{margin-top:5mm}.fill span{font-size:8.4pt;color:var(--red)}.fill i{display:block;height:7mm;border-bottom:1px dashed var(--line)}
