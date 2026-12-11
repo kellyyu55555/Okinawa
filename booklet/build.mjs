@@ -100,7 +100,7 @@ function dayPage(d, n) {
   <div class="bd">
     <h3>${clock ? `<time>${e(s.t)}</time>` : s.t ? `<span class="tag">${e(s.t)}</span>` : ""}<span class="nm">${e(s.n)}</span>${s.c ? `<span class="meet">${IC.flag}集合・出發</span>` : ""}</h3>
     ${leg(s.tr, s.a && s.a !== s.n ? s.a : "")}
-    ${notes(priv(s.n).length ? (s.x || "").split("；").filter(p => !/請見訂(位|單)截圖/.test(p)).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
+    ${notes(priv(s.n).length ? (s.x || "").split("；").map(p => p.replace(/[，,]?[^，,；]*請見訂(位|單)截圖/, "")).filter(Boolean).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
   </div>
 </section>`;
   }).join("\n");
