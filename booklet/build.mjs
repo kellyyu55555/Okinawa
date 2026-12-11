@@ -48,7 +48,7 @@ const IC = {
 function typ(s) {
   const n = s.n, all = n + (s.x || "");
   if (/航|NH1770|IT736|MM9/.test(n)) return "air";
-  if (s.t == "住宿" || /寄放|辦理入住/.test(n)) return "hotel";
+  if (s.t == "住宿" || /寄放|辦理入住|放行李/.test(n)) return "hotel";
   if (/海豚/.test(n)) return "dolphin";
   if (/燈籠/.test(n)) return "lantern";
   if (/星巴克|咖啡/.test(n)) return "coffee";
