@@ -100,7 +100,7 @@ function dayPage(d, n) {
   <div class="bd">
     <h3>${clock ? `<time>${e(s.t)}</time>` : s.t ? `<span class="tag">${e(s.t)}</span>` : ""}<span class="nm">${e(s.n)}</span>${s.c ? `<span class="meet">${IC.flag}集合・出發</span>` : ""}</h3>
     ${leg(s.tr, s.a && s.a !== s.n ? s.a : "")}
-    ${notes(priv(s.n).length ? (s.x || "").split("；").filter(p => !/請見訂位截圖/.test(p)).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
+    ${notes(priv(s.n).length ? (s.x || "").split("；").filter(p => !/請見訂(位|單)截圖/.test(p)).join("；") : s.x)}${priv(s.n).map(t => `<div class="conf">${IC.check}${e(t)}</div>`).join("")}
   </div>
 </section>`;
   }).join("\n");
@@ -143,7 +143,7 @@ const transport = sec("交通建議", "TRANSPORT", `${DT.map(g => `<div class="t
 <div class="box"><h4>${IC.car}地面交通</h4>${GT.map(g => `<p>${e(g[0])}</p>`).join("")}</div>`);
 
 const bookings = sec("訂位清單", "RESERVATIONS", `<table class="bk"><thead><tr><th></th><th>日期</th><th>項目</th><th>備註</th></tr></thead><tbody>${BK.map(b => `<tr><td><i class="cb${/^已訂位/.test(b[4]) ? " on" : ""}"></i></td><td class="nw">${e(b[2])}<small>${e(b[1])}</small></td><td><b>${e(b[3])}</b></td><td class="${/⚠️/.test(b[4]) ? "wn" : ""}">${e(b[4].replace(/⚠️\s*/g, ""))}${priv(b[3]).map(t => `<small class="cf">${e(t)}</small>`).join("")}</td></tr>`).join("")}</tbody></table>
-<div class="fill"><span>訂位代號 / 備註</span>${"<i></i>".repeat(5)}</div>`);
+<div class="fill"><span>訂位代號 / 備註</span>${"<i></i>".repeat(Math.max(1, 13 - BK.length))}</div>`);
 
 const coupons = sec("優惠券", "COUPONS", `${CP.map(c => `<div class="cp"><h4>${IC.cart}${e(c[0])}</h4><p>${e(c[1])}</p><p class="note">${e(c[2].replace(/^⚠️\s*/, ""))}</p></div>`).join("")}<p class="hint">優惠券需在店內掃描條碼，請帶手機原圖出示，這裡只整理重點。</p>`);
 
