@@ -55,8 +55,9 @@ function typ(s) {
   if (/包車/.test(n)) return "car";
   if (/幻影島|竹富|離島碼頭/.test(n)) return "ship";
   if (/宮|寺|大社|神社/.test(n) && !/飯/.test(n)) return "shrine";
-  if (/餐|飯|冰|燒肉|茶屋|旬家|YAKINIKU|午|晚/.test(n)) return "food";
-  if (/國際通|PARCO|市場|Mall|購物/.test(n)) return "cart";
+  if (/國際通|PARCO|市場|Mall|購物|MaxValu|超市|逛街/.test(n) && !/餐/.test(n)) return "cart";
+  if (/餐|飯|冰|燒肉|茶屋|旬家|YAKINIKU|居酒屋|亭|午|晚/.test(n)) return "food";
+  if (/國際通|PARCO|市場|Mall|購物|MaxValu|超市|逛街/.test(n)) return "cart";
   return "pin";
 }
 const mode = t => /步行|走/.test(t) && !/單軌|計程車|車程/.test(t) ? "walk" : /單軌/.test(t) ? "train" : /船/.test(t) ? "ship" : "car";
@@ -308,7 +309,7 @@ table.bk{width:100%;border-collapse:collapse;font-size:8pt}
 /* 細項字級 13pt（Kelly 指定） */
 const DETAIL_CSS = `
 .day .ck li,.day .ck li.sub,.day .ck li.num{font-size:13pt;line-height:1.32;margin:0}
-.day .stop{padding-bottom:1.8mm}
+.day .stop{padding-bottom:1.2mm}.day .leg{margin:.8mm 0 .4mm}
 .day .ck .i{font-size:5mm;margin-top:.8mm}.day .ck li.sub i{margin-top:3mm;width:1.6mm;height:1.6mm}
 .day .ck li.num b{width:6mm}.day .ck li.sub{padding-left:11mm}.day .ck li.num{padding-left:6mm}
 .day .leg{font-size:13pt;gap:1mm 2mm}.day .leg>.i{font-size:6mm}.day .leg .lr{font-size:13pt;padding-left:8mm}
@@ -317,7 +318,8 @@ const DETAIL_CSS = `
 .day .addr{font-size:13pt}.day .addr .i{font-size:4.6mm}
 .day .conf{font-size:13pt;padding:.8mm 2.6mm}.day .conf .i{font-size:4.6mm}
 .day .meet{font-size:10pt}
-.day .stop{break-inside:auto}.day .stop h3,.day .stop .leg{break-after:avoid;break-inside:avoid}.day .ck li{break-inside:avoid}.day .conf{break-inside:avoid}
+.day .dh{margin-bottom:1.5mm}.day .place{margin-top:1mm}.day .swash{margin-top:.4mm}
+.day .stop{break-inside:auto}.day .stop h3{break-after:avoid}.day .stop .leg{break-inside:avoid}.day .ck li{break-inside:avoid}.day .conf{break-inside:avoid}
 `;
 
 /* ---------- 組合 ---------- */
