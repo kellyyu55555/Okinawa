@@ -518,6 +518,13 @@ function dayInfo(d, n) {
   ${nt ? `<h3 class="di-h">今晚要確認</h3><div class="nt">${nt[1].map(x => `<label><i class="cb"></i>${e(x)}</label>`).join("")}</div>` : ""}
   </article>`;
 }
+// 列印版：頁面底色改白色，原本白色的卡片改成淡粉米色＋細框，在白紙上看得出層次
+const WHITE_CSS = `
+:root{--bg:#fff}html,body{background:#fff}@page{background:#fff}
+.abo>div{background:#fdf1ec;border:1px solid #f1d2c8}
+.ab .abq,.di-ml div{background:#fffaf6}
+.mapday .mp.gm figcaption{background:#fdf1ec;border-bottom:1px solid #f1d2c8}
+`;
 const DI_CSS = `
 .di .di-wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2.4mm;margin-bottom:1.2mm}.di .wxc{background:#e9f4fa;border-radius:3mm;padding:.8mm 2.4mm;text-align:center}.di .wxc b{display:inline;font-weight:400;font-size:11pt;color:#3f8fc0;margin-right:2mm}.di .wxc span{font-size:10pt}.di .wxc em{font:700 14pt "Kalam",cursive;font-style:normal;color:var(--red)}
 .di-tip{display:flex;gap:1.4mm;align-items:center;font-size:10pt;color:var(--mu);margin:0 0 1.2mm}.di-tip .i{width:4.4mm;height:4.4mm;color:var(--red);flex:none}
@@ -537,7 +544,7 @@ function html3(fontCss = "", pad = 2, fill = []) {
     ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}</style></head>
 <body>${body}</body></html>`;
 }
 
