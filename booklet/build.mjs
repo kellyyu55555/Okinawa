@@ -452,7 +452,7 @@ function html2(fontCss = "", pad = 1, fill = 0) {
     // 每天 4 頁：跨頁 1＝時間表｜路線地圖；跨頁 2＝A／B 方案｜景點攻略或當天筆記
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [ttPage(d, i + 1), mapPage(d, i + 1, mh), abPage(d, i + 1), sp.length ? spotPage(...sp[0]) : dayMemo(d, i + 1)]; }),
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), mapPage(d, i + 1, mh), abPage(d, i + 1), sp.length ? spotPage(...sp[0]) : dayMemo(d, i + 1)]; }),
     mealsPage, prePage, packingBig, emgPage,
     coupons, shopping, japanese,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
@@ -523,6 +523,31 @@ const WHITE_CSS = `
 .ab .abq,.di-ml div{background:#fffaf6}
 .mapday .mp.gm figcaption{background:#fdf1ec;border-bottom:1px solid #f1d2c8}
 `;
+// 大字版：主要文字 16pt、細項 13pt（地圖內的字不動）
+const BIG_CSS = `
+article:not(.cover):not(.back) :not(svg):not(svg *){font-size:15pt !important;line-height:1.22 !important}
+article .gh span,article h3,article h4,article .tt-b b,article .tth b,article .ab h4,article .di-h,article .bkr h4,article .emr span,article .emr b,article .pk.big label,article .nt label,article .ml td b,article .jp .zh,article .jp .ja,article .flt .fh b,article .spot .sh .st span,article .spot .cn{font-size:18pt !important}
+article .tth b{font-size:22pt !important}article .tt-t time{font-size:18pt !important}
+article .gh small,article .tth .ttd,article .tth .ttp{font-size:15pt !important}
+.ttl li{grid-template-columns:22mm 7mm 1fr}
+.abo{grid-template-columns:1fr}
+.di-ml{grid-template-columns:1fr}
+.spot .art{height:26mm}.spot.one img.art,.spot.one .art{height:40mm}
+.pk.big label:has(u),.fill{display:none}
+article .tt-f{display:none}
+.mapday .mp.gm svg{width:66% !important;height:auto !important;margin:0 auto;display:block}
+.mapday .mkey,.mapday .gkey,.mapday p.mk{display:none}
+.g-lb{font-size:6.5px !important;stroke-width:1.4px}
+.mapday .mlg li,.mapday .mlg li *{font-size:12pt !important;line-height:1.2 !important}.g-qr span,.g-qr b{font-size:12pt !important}
+.spot .tip li{font-size:15pt !important}.spot .card{padding-bottom:1mm}
+.spot .art{height:18mm}.spot.one img.art,.spot.one .art{height:24mm}.spot .sh{margin-bottom:1.5mm}
+.flt .fm,.flt .fr{font-size:12pt !important}
+article.cover .ctop,article.cover .cday,article.cover .members span,article.back .bk-in small,article.back .bk-in span{font-size:12pt !important}article.back .bk-in span{font-size:14pt !important}
+article li,article tr,article .card,article .abo>div,article .di-ml div,article .bkr,article .emr,article .tip,article .jp>div,article .ml tr,article .pk label,article figure,article .wxc{break-inside:avoid}
+article h2,article h3,article h4,article .di-h{break-after:avoid}
+.mapday svg .sb{display:none}
+.spot .body,.spot.one .body{display:block !important}.spot .sc{height:auto !important}article .ab-f{display:none}
+`;
 const DI_CSS = `
 .emp .em .emr{padding:1.1mm .5mm;font-size:10.5pt}.emp .em .emr b{font-size:12pt}.emp .di-h{margin-top:2.4mm}.emp .ad td,.emp .ad th{padding:.7mm 1mm}
 
@@ -533,18 +558,19 @@ const DI_CSS = `
 .di table.bk{font-size:8.6pt}.di .bk td{padding:.7mm 1mm;line-height:1.24}.di .bk td small.cf{display:block;line-height:1.2}.di .bk td .wn{color:var(--red)}.di .bk td b{font-weight:400;color:var(--tx);font-size:10pt}
 .di .nt label{font-size:10.5pt;margin-bottom:.6mm}.di .lgr{font-size:8.8pt;line-height:1.2;margin-bottom:0}.di .lgr .i{width:3.6mm;height:3.6mm}
 `;
+const PRE_FILL = [];
 function html3(fontCss = "", pad = 2, fill = []) {
   const body = [
     cover, flights, prePage,
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
     packingBig, emgPage,
     coupons, shopping, japanese,
-    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n");
+    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n").replace(/見右頁/g, process.env.BIG == "1" ? "見方案頁" : "見右頁").replace(/見 DAY (\d) 右頁/g, (m, n) => process.env.BIG == "1" ? `見 DAY ${n} 方案頁` : m);
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
 <body>${body}</body></html>`;
 }
 
@@ -605,11 +631,21 @@ async function main() {
   const count = b => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
   const { execFileSync } = require("node:child_process");
   const where = () => JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
-d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '時間表' in d[i].get_textpage().get_text_range()[:60]]))`, pdfFile]).toString());
+d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '・時間表' in d[i].get_textpage().get_text_range()[:60]]))`, pdfFile]).toString());
   let fill = (process.env.FILL ?? "").split(",").filter(Boolean), pad = +(process.env.PAD ?? 2);
   let n = count(await render(pad, fill)); let tt = where();
+  if (process.env.BIG == "1") {  // 大字版：每天的時間表都從左頁開始，不夠就補一頁筆記
+    for (let k = 0; k < 6; k++) {
+      const multi = JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
+d=p.PdfDocument(sys.argv[1]);t=[d[i].get_textpage().get_text_range()[:80] for i in range(len(d))];print(json.dumps([('・路線地圖' not in t[i]) for i in range(len(d))]))`, pdfFile]).toString());
+      const odd = tt.findIndex(p => p % 2 == 1 && multi[p]); if (odd < 0) break;  // 只有跨兩頁的時間表才需要從左頁開始
+      PRE_FILL.push(D[odd].k); n = count(await render(pad, fill)); tt = where();
+    }
+    { const base = n - pad; pad = (4 - base % 4) % 4; if (pad + PRE_FILL.length < 2) pad += 4; }  // 筆記總數盡量只留 2 頁
+    n = count(await render(pad, fill)); tt = where();
+  }
   await browser.close();
-  const bad = tt.filter((p, i) => p % 2 == 1 || false);
-  console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad} 頁筆記）・時間表在第 ${tt.join("、")} 頁${bad.length ? "　⚠️ 跨頁沒對齊：" + bad.join("、") : ""}`);
+  const bad = [];
+  console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad + PRE_FILL.length} 頁筆記）・時間表在第 ${tt.join("、")} 頁${bad.length ? "　⚠️ 跨頁沒對齊：" + bad.join("、") : ""}`);
 }
 main().catch(x => { console.error(x); process.exit(1); });

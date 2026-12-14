@@ -16,7 +16,7 @@ export const PLACES = {
   ishAir: { re: /新石垣空港|NH1770|IT736/, ll: [24.3966, 124.2449], label: "新石垣機場", side: "r" },
   toyoko: { re: /東橫INN/, ll: [24.3368, 124.1520], label: "東橫INN", side: "l" },
   market: { re: /公設市場/, ll: [24.3407, 124.1573], label: "公設市場", side: "l" },
-  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: "石垣港離島碼頭（搭船往竹富島）", side: "b" },
+  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: process.env.BIG == "1" ? "離島碼頭→竹富島" : "石垣港離島碼頭（搭船往竹富島）", side: "b" },
   ushigaki: { re: /USHIGAKI/, ll: [24.3418, 124.1598], label: "USHIGAKI", side: "r", approx: true },
   mirais: { re: /Mirais|314 Okawa/, ll: [24.3443, 124.1556], label: "Mirais 租車", side: "l" },
   adan: { re: /あだん亭/, ll: [24.3420, 124.1598], label: "あだん亭", side: "b" },
@@ -328,6 +328,7 @@ export const MAP_CSS = `
 
 /* ---------- Google 地圖風格（底圖與路線由 gmaps.py 用 OpenStreetMap／Overture 道路資料算好） ---------- */
 function gPanel(cfg, panel, all, segs, P, hideBox, G) {
+  const PS = process.env.BIG == "1" ? 2.6 : 1;
   const { h } = panel;
   const inside = ([x, y]) => x > -2 && x < W + 2 && y > -2 && y < h + 2;
   const hidden = k => hideBox && (([x, y]) => x > hideBox[0] && x < hideBox[2] && y > hideBox[1] && y < hideBox[3])(P(PLACES[k].ll));
@@ -340,20 +341,20 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
   const pts = Object.entries(all).filter(([k]) => inside(P(PLACES[k].ll)) && !hidden(k)).map(([k, nums]) => ({ k, p: P(PLACES[k].ll), nums: [...new Set(nums)].sort((a, b) => a - b) }));
   const cl = [];
   for (const q of pts) {
-    const c = cl.find(c => c.some(o => Math.hypot(o.p[0] - q.p[0], o.p[1] - q.p[1]) < 12));
+    const c = cl.find(c => c.some(o => Math.hypot(o.p[0] - q.p[0], o.p[1] - q.p[1]) < 12 * (PS > 1 ? 2.2 : 1)));
     if (c) c.push(q); else cl.push([q]);
   }
   const numTxt = n => n.length > 3 ? `${n[0]}–${n[n.length - 1]}` : n.join("・");
-  const twOf = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 2.7 : 1.5), 0);
+  const twOf = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 2.7 : 1.5), 0) * (process.env.BIG == "1" ? 2.45 : 1);
   const pinAt = (x, y, lab) => lab
-    ? `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)})"><path class="g-pin" d="M0 0C-.9-1.6-3.1-3.3-3.1-5.6a3.1 3.1 0 0 1 6.2 0C3.1-3.3.9-1.6 0 0z"/><text class="g-pn" y="-4.75" style="font-size:${lab.length > 2 ? 1.9 : 2.5}px">${e(lab)}</text></g>`
+    ? `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${PS})"><path class="g-pin" d="M0 0C-.9-1.6-3.1-3.3-3.1-5.6a3.1 3.1 0 0 1 6.2 0C3.1-3.3.9-1.6 0 0z"/><text class="g-pn" y="-4.75" style="font-size:${lab.length > 2 && PS == 1 ? 2.2 : 2.5}px">${e(lab)}</text></g>`
     : `<circle class="g-dot" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.3"/>`;
   const single = ({ k, p: [x, y], nums }) => {
     const pl = PLACES[k], label = pl.label + (pl.approx ? "≈" : ""), tw = twOf(label);
     let side = pl.side || "r";
-    if (side == "r" && x + 3.4 + tw > W - 1) side = "l"; else if (side == "l" && x - 3.4 - tw < 1) side = "r";
+    if (side == "r" && x + 3.4 * PS + tw > W - 1) side = "l"; else if (side == "l" && x - 3.4 * PS - tw < 1) side = "r";
     if ((side == "t" || side == "b") && (x + tw / 2 > W - 1 || x - tw / 2 < 1)) side = x > W / 2 ? "l" : "r";
-    const [tx, ty, an] = { r: [x + 3.4, y - 3.6, "start"], l: [x - 3.4, y - 3.6, "end"], t: [x, y - 8, "middle"], b: [x, y + 3.6, "middle"] }[side];
+    const [tx, ty, an] = { r: [x + 3.4 * PS, y - 3.6 * PS, "start"], l: [x - 3.4 * PS, y - 3.6 * PS, "end"], t: [x, y - 8 * PS, "middle"], b: [x, y + 4.5, "middle"] }[side];
     return `${pinAt(x, y, numTxt(nums))}<text class="g-lb" x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${an}">${e(label)}</text>`;
   };
   const marks = cl.map(c => {
@@ -362,15 +363,16 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
     const labs = c.map(q => PLACES[q.k].label + (PLACES[q.k].approx ? "≈" : ""));
     const maxw = Math.max(...labs.map(twOf));
     // 試幾個位置，挑不出界、不壓到其他圖釘的那一欄
-    const step = 5.4, n = c.length;
+    const n = c.length, L = Math.max(...c.map(q => numTxt(q.nums).length)), step = PS > 1 && L > 3 ? 3.4 * PS * 2 + 1 : 5.4 * (PS > 1 ? 1.85 : 1);
     const others = pts.filter(q => !c.includes(q));
-    const obox = others.map(q => { const t = twOf(PLACES[q.k].label); return [q.p[0] - 4 - t, q.p[0] + 4 + t, q.p[1] - 8, q.p[1] + 3]; });
+    const obox = others.map(q => { const t = twOf(PLACES[q.k].label); return [q.p[0] - 4 * PS - t, q.p[0] + 4 * PS + t, q.p[1] - 8 * PS, q.p[1] + (PLACES[q.k].side == "b" ? 4.5 + 7 * (PS > 1 ? 1.3 : 1) : 3)]; });
+    const RR = (PS > 1 ? 3.4 : 2.4) * PS + 1;
     const cands = [];
-    for (const dy of [0, 12, -12, 20, -20]) for (const [rt, off] of [[true, 22], [false, 22], [true, 15], [false, 15], [true, 10], [false, 10]]) {
+    for (const dy of [0, 12, -12, 20, -20, 30, -30]) for (const [rt, off] of [[true, 22], [false, 22], [true, 15], [false, 15], [true, 10], [false, 10], ...(PS > 1 ? [[true, 6], [false, 6]] : [])]) {
       let y0 = cy + dy - (n - 1) * step / 2; y0 = Math.max(5, Math.min(y0, h - 3 - (n - 1) * step));
       const bx = rt ? cx + off : cx - off;
-      const x0 = rt ? bx - 2.5 : bx - 3.4 - maxw, x1 = rt ? bx + 3.4 + maxw : bx + 2.5, ya = y0 - 3, yb = y0 + (n - 1) * step + 3;
-      const out = x0 < 1 || x1 > W - 1;
+      const x0 = rt ? bx - RR : bx - RR - maxw, x1 = rt ? bx + RR + maxw : bx + RR, ya = y0 - 3, yb = y0 + (n - 1) * step + 3;
+      const out = x0 < (PS > 1 ? -3 : 1) || x1 > W - 1;
       const hit = obox.filter(([a, b, c, d]) => a < x1 && b > x0 && c < yb && d > ya).length;
       cands.push({ rt, bx, y0, score: (out ? 100 : 0) + hit * 10 + Math.abs(dy) * .3 });
     }
@@ -379,9 +381,9 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
     const order = [...c].sort((a, b) => a.p[1] - b.p[1] || a.nums[0] - b.nums[0]);
     return order.map((q, i) => {
       const [x, y] = q.p, by = y0 + i * step, lab = numTxt(q.nums), label = PLACES[q.k].label + (PLACES[q.k].approx ? "≈" : "");
-      const r = lab.length > 2 ? 2.4 : 1.9;
+      const r = (lab.length > 3 && PS > 1 ? 3.4 : lab.length > 2 ? (PS > 1 ? 2.8 : 2.4) : 1.9) * PS;
       return `<path class="g-lead" d="M${x.toFixed(2)},${y.toFixed(2)}L${bx.toFixed(2)},${by.toFixed(2)}"/><circle class="g-pt" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".85"/>` +
-        `<circle class="g-bd" cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="${r}"/><text class="g-pn" x="${bx.toFixed(2)}" y="${(by + .75).toFixed(2)}" style="font-size:${lab.length > 2 ? 1.7 : 2.3}px">${e(lab)}</text>` +
+        `<circle class="g-bd" cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="${r}"/><text class="g-pn" x="${bx.toFixed(2)}" y="${(by + .75 * PS).toFixed(2)}" style="font-size:${(lab.length > 2 && PS == 1 ? 2.2 : 2.5) * PS}px">${e(lab)}</text>` +
         `<text class="g-lb" x="${(right ? bx + r + 1 : bx - r - 1).toFixed(2)}" y="${(by + 1).toFixed(2)}" text-anchor="${right ? "start" : "end"}">${e(label)}</text>`;
     }).join("");
   }).join("");
