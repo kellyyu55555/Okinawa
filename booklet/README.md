@@ -12,20 +12,20 @@
 node booklet/build.mjs
 ```
 
-需要 Node 18+ 和 Playwright（Chromium）。字型（粉圓 Huninn、Kalam）會從 Google Fonts 下載只含用到字元的子集，存到 `booklet/fonts/`（不提交到 repo）；離線時會沿用本機舊的子集。最後放 1 頁「旅行筆記」（`MAX_MEMO` 可調）。
+需要 Node 18+ 和 Playwright（Chromium）。字型（粉圓 Huninn、Kalam）會從 Google Fonts 下載只含用到字元的子集，存到 `booklet/fonts/`（不提交到 repo）；離線時會沿用本機舊的子集。
 
 注意：App 裡大家同步修改的行程存在雲端資料庫，不在 `trip.html`；手冊只用 `trip.html` 內建的預設行程。
 
+## 版面
+全部資料依每天分類：每天依序是「時間表｜路線地圖」「方案與怎麼選｜當天資訊（天氣、三餐、訂位、車程、今晚要確認）」，部分天再加景點攻略或備用行程。時間表都排在左頁，翻開就能和地圖對照。最後是行李、緊急聯絡、地址電話、優惠券、必買、日語和 2 頁旅行筆記。
+
 ## 列印
-- 一般 A5 紙：直接以「實際大小 / 100%」列印。
-- 用 A4 紙做成對折小冊子：在 Adobe Reader 列印選「小冊子（Booklet）」、雙面、短邊翻轉，印完對折、中間釘起來即可。
-- 送印刷廠：檔案沒有出血，背景是滿版米色，建議跟店家說「A5、無出血、可裁切 2mm 內」或選白邊印刷。
+- 一般 A5 紙：直接以「實際大小 / 100%」列印 `okinawa-booklet-a5.pdf`。
+- A4 騎馬釘：`python3 booklet/impose.py booklet/okinawa-booklet-a5.pdf 輸出.pdf` 會拼成 A4 橫向小冊子；用 A4 橫向、雙面、**長邊翻頁**列印，整疊對折、中間釘起來。
 
-## 每日路線地圖
-
-每天行程後面會加一頁路線示意圖，程式在 `booklet/maps.mjs`：
-
-- `PLACES`：各地點的約略座標（用名稱／地址關鍵字比對行程），新增地點時在這裡加一筆。
-- `DAYS`：每天要畫哪幾張圖、框住哪些地點、哪張是市區放大圖。
-- 海岸線資料 `booklet/land.json` 取自 OpenStreetMap（© OpenStreetMap contributors，ODbL，經 geo-maps countries-land-100m 簡化）。
-- 路線是直線連接，只表示順序，不是實際道路。
+## 每日路線地圖（Google 地圖風格）
+- 底圖（道路、陸地、水域、綠地）和路線資料來自 Overture Maps（含 © OpenStreetMap contributors），路線在道路網上自己計算最短路徑，結果存在 `booklet/gmaps.json`；每天的 Google 地圖導航 QR code 存在 `booklet/gqr.json`。
+- 行程地點有變動時重新產生：`booklet/gmaps/fetch.py` 下載資料（存到 `$OV`，預設 `/tmp/ov`），匯出 specs 後跑 `gmaps.py`、`qr.py`。
+- 地點座標在 `booklet/maps.mjs` 的 `PLACES`；太近的地點會用引線分開標示。
+- 想改回舊的插畫地圖：`GMAP=0 node booklet/build.mjs`。
+- 景點攻略在 `booklet/spots.mjs`；可放自己的照片 `booklet/naminoue.jpg`（已 gitignore，不會提交）。
