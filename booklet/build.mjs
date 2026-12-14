@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { extract } from "./extract.mjs";
+import { mapPage, MAP_CSS, MAP_TEXT } from "./maps.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -96,9 +97,6 @@ const TITLE = {
 const dayTitle = d => TITLE[d.k] || [d.k, ""];
 
 function dayPage(d, n) {
-  const [mm, dd] = d.k.split("/");
-  const [jw] = WK[d.w] || [d.w];
-  const [place, sub] = dayTitle(d);
   const stops = d.i.map(s => {
     const ty = typ(s), clock = /^\d{1,2}:\d{2}$/.test(s.t);
     return `<section class="stop ${ty}">
@@ -111,12 +109,19 @@ function dayPage(d, n) {
 </section>`;
   }).join("\n");
   return `<article class="day">
-  <header class="dh">
-    <div class="dl"><div class="dayno">${IC.spark}DAY ${n}${IC.spark}</div><div class="swash"></div><div class="place">${e(place)}<span>${e(sub)}</span></div></div>
-    <div class="dr"><div class="date">${mm}.${dd}（${e(d.w)}）</div><div class="badges"><b>${jw}</b><b>曜</b><b>日</b></div></div>
-  </header>
+  ${dayHeader(d, n)}
   <div class="tl">${stops}</div>
 </article>`;
+}
+
+function dayHeader(d, n, sub2) {
+  const [mm, dd] = d.k.split("/");
+  const [jw] = WK[d.w] || [d.w];
+  const [place, sub] = dayTitle(d);
+  return `<header class="dh">
+    <div class="dl"><div class="dayno">${IC.spark}DAY ${n}${IC.spark}</div><div class="swash"></div><div class="place">${e(sub2 || place)}<span>${e(sub2 ? "ROUTE MAP" : sub)}</span></div></div>
+    <div class="dr"><div class="date">${mm}.${dd}（${e(d.w)}）</div><div class="badges"><b>${jw}</b><b>曜</b><b>日</b></div></div>
+  </header>`;
 }
 
 /* ---------- 其他頁面 ---------- */
@@ -324,11 +329,11 @@ const DETAIL_CSS = `
 
 /* ---------- 組合 ---------- */
 function html(fontCss = "", pad = 0) {
-  const body = [cover, overview, ...D.map((d, i) => dayPage(d, i + 1)), flights, transport, bookings, coupons, shopping, japanese, packing,
+  const body = [cover, overview, ...D.flatMap((d, i) => [dayPage(d, i + 1), mapPage(d, i + 1, dayHeader(d, i + 1, "路線地圖"))]), flights, transport, bookings, coupons, shopping, japanese, packing,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}</style></head>
 <body>${body}</body></html>`;
 }
 
@@ -365,7 +370,7 @@ async function fonts(text) {
 
 async function main() {
   const { chromium } = require("playwright");
-  const textOf = h => h.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"') + "0123456789MEMO ";
+  const textOf = h => h.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"') + "0123456789MEMO " + MAP_TEXT;
   const fontCss = await fonts(textOf(html("", 4)));
   const htmlFile = path.join(here, "booklet.html"), pdfFile = path.join(here, "okinawa-booklet-a5.pdf");
   const browser = await chromium.launch();
