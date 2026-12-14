@@ -14,6 +14,11 @@ const ART = {
   street: `${SKY("#ffd9b8", "#fff1e0")}${CLOUD(100, 9, .8)}<rect y="44" width="120" height="12" fill="#e8d2b4"/><path d="M0 50h120" stroke="#fff" stroke-width="1" stroke-dasharray="4 3"/>
     ${[[4, 18, "#f6b7b2"], [26, 14, "#a8d5e2"], [48, 20, "#f7d68b"], [70, 12, "#bfe0b0"], [92, 16, "#f6b7b2"]].map(([x, t, c], i) => `<rect x="${x}" y="${t}" width="20" height="${44 - t}" fill="${c}" stroke="#c9a27a" stroke-width=".5"/><rect x="${x + 2}" y="${t + 4}" width="16" height="4" rx="1" fill="#fff" opacity=".8"/><rect x="${x + 3}" y="${t + 12}" width="5" height="5" fill="#fff"/><rect x="${x + 12}" y="${t + 12}" width="5" height="5" fill="#fff"/><path d="M${x} 36h20l-2 3H${x + 2}z" fill="${["#e0564f", "#3f8fc0", "#e9a46a", "#6fb36a", "#e0564f"][i]}"/>`).join("")}
     ${[14, 36, 58, 80, 102].map(x => `<path d="M${x - 9} 33q9 3 18 0" stroke="#8a7469" stroke-width=".4" fill="none"/><ellipse cx="${x}" cy="35" rx="1.8" ry="2.3" fill="#f7a35c"/>`).join("")}${PALM(116, 46, .8)}`,
+  village: `${SKY()}${CLOUD(22, 9)}${CLOUD(96, 11, .8)}<rect y="40" width="120" height="16" fill="#f3ead8"/><path d="M0 46h120" stroke="#fff" stroke-width="1.2"/>
+    ${[[10, "#e0564f"], [44, "#d9534f"], [78, "#e0564f"]].map(([x, c]) => `<g transform="translate(${x},22)"><rect x="2" y="8" width="24" height="12" fill="#fff4e8" stroke="#c9a77a" stroke-width=".5"/><path d="M-2 9 14 1l16 8z" fill="${c}"/><rect x="11" y="13" width="6" height="7" fill="#a8d5e2"/></g>`).join("")}
+    <path d="M0 40h120" stroke="#b9a48f" stroke-width="1.6" stroke-dasharray="3 1.5"/>${PALM(112, 40, .9)}
+    <g transform="translate(40,44)"><ellipse cx="10" cy="4" rx="9" ry="4.2" fill="#7d6a5c"/><circle cx="1" cy="1.4" r="2.6" fill="#7d6a5c"/><path d="M-1-.6c-2-1.6-3-1.4-4 0M2-.6c1-2 2.6-2.4 4-1.6" stroke="#5c4636" stroke-width=".8" fill="none"/><path d="M4 8v3M16 8v3" stroke="#5c4636" stroke-width="1.2"/>
+    <rect x="20" y="-4" width="20" height="8" rx="1" fill="#e9a46a"/><rect x="20" y="-6" width="20" height="2" fill="#c9565f"/><circle cx="24" cy="5" r="2.4" fill="#8a7469"/><circle cx="36" cy="5" r="2.4" fill="#8a7469"/></g>${HIB(104, 50, .7)}`,
   bridge: `${SKY()}${CLOUD(18, 9)}${CLOUD(80, 12, .9)}<rect y="30" width="120" height="26" fill="#6cc9d6"/><path d="M0 34q30-2 60 0t60 0V56H0z" fill="#4fb8c9"/><path d="M84 30c6-8 22-9 36-6v6z" fill="#8fbf6a"/><path d="M0 30c6-5 14-6 20-2v2z" fill="#8fbf6a"/>
     <path d="M14 27c26-5 50-5 76-2" stroke="#f4f4f4" stroke-width="2.4" fill="none"/>${[22, 34, 46, 58, 70, 82].map(x => `<path d="M${x} ${26 - (x > 50 ? 0 : 1)}v10" stroke="#e8e8e8" stroke-width="1.6"/>`).join("")}<path d="M10 50q4-1.4 8 0M40 46q4-1.4 8 0M70 52q4-1.4 8 0" stroke="#fff" stroke-width=".7" fill="none"/>${HIB(108, 47, .8, "#f7a35c")}`,
   lighthouse: `<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b58a"/><stop offset=".6" stop-color="#fbd9a8"/><stop offset="1" stop-color="#fff0d6"/></linearGradient></defs><rect width="120" height="56" fill="url(#sun)"/><circle cx="34" cy="34" r="9" fill="#f58a5c"/>${WAVES(40)}<path d="M62 56V30c10-4 30-5 58-2v28z" fill="#b99a74"/><path d="M62 30c10-4 30-5 58-2" stroke="#8fbf6a" stroke-width="2.4" fill="none"/>
@@ -40,11 +45,18 @@ const flower = c => `<svg viewBox="-6 -6 12 12" class="fl">${HIB(0, 0, .9, c)}</
 
 /* 景點資料：只放手冊行程裡有的地點；資料來源見 README／回覆 */
 export const SPOTS = {
+  taketomi: {
+    name: "竹富島", en: "Taketomi Island", color: "#d9534f", art: "village", icon: "🐃",
+    lead: "從石垣港搭船約 10–15 分就到，島上保留紅瓦屋頂、珊瑚石牆和白砂路的傳統村落，坐水牛車慢慢逛最有味道。",
+    must: ["水牛車：聽車伕唱八重山民謠、慢慢繞村落", "紅瓦屋頂＋珊瑚石牆，隨手拍都好看", "白砂小路、扶桑花"],
+    info: [["pin", "集合", "石垣港離島碼頭（石垣港離島ターミナル）"], ["time", "我們的時間", "13:00 集合、13:30 出發、約 17:00 回到石垣"], ["next", "交通", "來回船票已含在票券裡"]],
+    tips: ["12 月東北季風大，可能停航；前一天和當天早上看業者通知", "停航的話見 DAY 1 備用行程頁", "島上日曬強、風大，帶帽子和薄外套", "回石垣後 19:00 晚餐（YAKINIKU USHIGAKI）"],
+  },
   naminoue: {
     name: "波上宮", en: "Naminoue-gu", color: "#e0564f", art: "shrine", photo: "naminoue.jpg", icon: "⛩",
     lead: "蓋在海邊懸崖上的神社，朱紅色拜殿配上紅瓦屋頂，是那霸最有代表性的神社。",
     must: ["朱紅色拜殿和紅瓦屋頂", "從下面的波之上海灘往上看，神社就在懸崖上", "鳥居＋海景，拍照打卡", "御守（社務所時間請先確認）"],
-    info: [["pin", "地址", "那霸市若狹 1-25-11"], ["clock", "參拜", "自由參拜、全年無休"], ["time", "我們的時間", "16:30–17:10（約 40 分）"], ["park", "停車場", "約 20 台、免費"], ["phone", "電話", "098-868-3697"]],
+    info: [["pin", "地址", "那霸市若狹 1-25-11"], ["clock", "參拜", "自由參拜、全年無休"], ["time", "我們的時間", "16:30–17:10（實際約 20–30 分，看當天時間決定）"], ["park", "停車場", "約 20 台、免費"], ["phone", "電話", "098-868-3697"]],
     tips: ["17:10 前要離開，17:30 琉球之牛已訂位", "社務所、御朱印時間請先確認", "海邊風大，帶件薄外套"],
   },
   kokusai: {

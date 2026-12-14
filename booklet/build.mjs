@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { extract } from "./extract.mjs";
 import { mapPage, MAP_CSS, MAP_TEXT, GMAP_CSS } from "./maps.mjs";
 import { spotPage, SPOT_CSS, SPOT_TEXT } from "./spots.mjs";
-const SPOT_PAGES = { "12/20": [[["naminoue"], "波上宮 攻略", "蓋在海邊懸崖上的神社"], [["kokusai"], "國際通 攻略", "那霸最熱鬧的商店街"]], "12/21": [[["kouri"], "古宇利島 攻略", "跨海大橋 × 蝦蝦飯"], [["parco"], "PARCO CITY 攻略", "包車終點的晚餐購物"]] };
+const SPOT_PAGES = { "12/18": [[["taketomi"], "竹富島 攻略", "紅瓦村落 × 水牛車"]], "12/20": [[["naminoue"], "波上宮 攻略", "蓋在海邊懸崖上的神社"], [["kokusai"], "國際通 攻略", "那霸最熱鬧的商店街"]], "12/21": [[["kouri"], "古宇利島 攻略", "跨海大橋 × 蝦蝦飯"], [["parco"], "PARCO CITY 攻略", "包車終點的晚餐購物"]] };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -421,24 +421,22 @@ const EMG = [
   ["東橫INN 沖繩石垣島（12/18）", "+81 980-88-1045"], ["石垣海景飯店（12/19）", "+81 980-88-2421"], ["OMO5 沖繩那霸（12/20–22）", "那霸市松山 1-3-16・電話見訂房信"],
   ["Mirais 租車 市內店（12/19）", "mirais.ishigakijima@bacar.jp"],
 ];
-const emgPage = sec("緊急聯絡", "EMERGENCY", `<div class="em">${EMG.map(([a, b]) => `<div class="emr"><span>${e(a)}</span><b>${e(b)}</b></div>`).join("")}</div>
-<div class="fill"><span>旅平險公司／保單號碼／旅伴電話</span>${"<i></i>".repeat(5)}</div>`, "emp");
 const ADDR = [
   ["12/18", "東橫INN 沖繩石垣島", "沖繩縣石垣市浜崎町3-2-12（〒907-0013）", "+81 980-88-1045"],
-  ["12/18", "石垣港離島碼頭（石垣港離島ターミナル）", "石垣港・東橫INN 旁", ""],
   ["12/19", "Mirais 租車 市內店", "石垣市大川314（〒907-0004）", "mirais.ishigakijima@bacar.jp"],
   ["12/19", "八重山村 Yaima Village", "石垣市名蔵967-1（〒907-0021）", ""],
   ["12/19", "島料理居酒屋 あだん亭", "石垣市大川430 1F 東", "+81 50-5484-9563"],
   ["12/19–20", "石垣海景飯店 Ishigaki Seaside Hotel", "石垣市川平154-12（〒907-0453）", "+81 980-88-2421"],
-  ["12/20", "波上宮", "那霸市若狹 1-25-11", "098-868-3697"],
   ["12/20–22", "OMO5 沖繩那霸", "那霸市松山 1-3-16", "電話見訂房信"],
   ["12/21", "西來院 達摩寺（包車集合）", "那霸市首里", "+81-98-884-1077"],
-  ["12/21", "出雲大社 沖繩分社", "那霸市古島1-16-13（單軌古島站步行約3分）", "098-885-0346"],
+  ["12/21", "出雲大社 沖繩分社", "那霸市古島1-16-13", "098-885-0346"],
   ["12/21", "本部元氣村（微笑海豚）", "本部町浜元410", "預約：owf.jp"],
   ["12/21", "體驗王國 むら咲むら（燈籠節）", "沖繩縣中頭郡讀谷村高志保1020-1", ""],
-  ["12/21", "PARCO CITY", "浦添市西洲 3-1-1", ""],
-  ["購物", "世豊商店", "那霸市壺屋 1-7-15（〒902-0065）", ""],
 ];
+const emgPage = sec("緊急聯絡・地址電話", "EMERGENCY & ADDRESS", `<div class="em">${EMG.slice(0, 6).map(([a, b]) => `<div class="emr"><span>${e(a)}</span><b>${e(b)}</b></div>`).join("")}</div>
+<h3 class="di-h">住宿・訂位・景點</h3><table class="ml ad"><tbody>${ADDR.map(r => `<tr><th>${e(r[0])}</th><td><b>${e(r[1])}</b><small>${e(r[2])}</small></td><td class="nw">${e(r[3])}</td></tr>`).join("")}</tbody></table>
+`, "emp");
+
 const addrPage = sec("地址・電話一覽", "ADDRESS BOOK", `<table class="ml ad"><tbody>${ADDR.map(r => `<tr><th>${e(r[0])}</th><td><b>${e(r[1])}</b><small>${e(r[2])}</small></td><td class="nw">${e(r[3])}</td></tr>`).join("")}</tbody></table>
 <p class="hint">訂單號碼都在每天的「當天資訊」頁；其他地點用每天地圖頁的 QR code 開 Google 地圖導航。</p>`, "adp");
 const sepPage = (t, en, note) => `<article class="guide sep"><div class="sep-in">${IC.spark}<h2>${e(t)}</h2><small>${e(en)}</small><p>${e(note)}</p></div></article>`;
@@ -456,7 +454,7 @@ function html2(fontCss = "", pad = 1, fill = 0) {
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
       return [ttPage(d, i + 1), mapPage(d, i + 1, mh), abPage(d, i + 1), sp.length ? spotPage(...sp[0]) : dayMemo(d, i + 1)]; }),
     mealsPage, prePage, packingBig, emgPage,
-    addrPage, coupons, shopping, japanese,
+    coupons, shopping, japanese,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
@@ -526,6 +524,8 @@ const WHITE_CSS = `
 .mapday .mp.gm figcaption{background:#fdf1ec;border-bottom:1px solid #f1d2c8}
 `;
 const DI_CSS = `
+.emp .em .emr{padding:1.1mm .5mm;font-size:10.5pt}.emp .em .emr b{font-size:12pt}.emp .di-h{margin-top:2.4mm}.emp .ad td,.emp .ad th{padding:.7mm 1mm}
+
 .di .di-wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2.4mm;margin-bottom:1.2mm}.di .wxc{background:#e9f4fa;border-radius:3mm;padding:.8mm 2.4mm;text-align:center}.di .wxc b{display:inline;font-weight:400;font-size:11pt;color:#3f8fc0;margin-right:2mm}.di .wxc span{font-size:10pt}.di .wxc em{font:700 14pt "Kalam",cursive;font-style:normal;color:var(--red)}
 .di-tip{display:flex;gap:1.4mm;align-items:center;font-size:10pt;color:var(--mu);margin:0 0 1.2mm}.di-tip .i{width:4.4mm;height:4.4mm;color:var(--red);flex:none}
 .di-h{font-size:11.5pt;font-weight:400;color:var(--red);margin:1.6mm 0 .6mm;border-bottom:1.2px dashed var(--line);padding-bottom:.4mm}
@@ -540,7 +540,7 @@ function html3(fontCss = "", pad = 2, fill = []) {
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
       return [ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
     packingBig, emgPage,
-    addrPage, coupons, shopping, japanese,
+    coupons, shopping, japanese,
     ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
@@ -606,7 +606,7 @@ async function main() {
   const { execFileSync } = require("node:child_process");
   const where = () => JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
 d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '時間表' in d[i].get_textpage().get_text_range()[:60]]))`, pdfFile]).toString());
-  let fill = (process.env.FILL ?? "12/18").split(",").filter(Boolean), pad = +(process.env.PAD ?? 1);
+  let fill = (process.env.FILL ?? "").split(",").filter(Boolean), pad = +(process.env.PAD ?? 2);
   let n = count(await render(pad, fill)); let tt = where();
   await browser.close();
   const bad = tt.filter((p, i) => p % 2 == 1 || false);
