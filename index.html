@@ -97,7 +97,7 @@ function drawForm() {
     <select id="by">${N.map(n => `<option ${n === me ? "selected" : ""}>${n}</option>`).join("")}</select>
     <div class="mu">分攤成員</div>
     ${N.map(n => `<label><input type="checkbox" class="sp" value="${n}" checked> ${n}</label>`).join("")}
-    <div style="margin-top:8px"><button class="btn p" id="add">新增記帳</button><button class="btn" id="dep">📥 包車訂金（Anita 付 NT$900）</button></div>
+    <div style="margin-top:8px"><button class="btn p" id="add">新增記帳</button><button class="btn" id="dep">📥 包車訂金（Anita 付 NT$900）</button><button class="btn" id="hotel19">📥 12/19 飯店（Anita 付 約NT$8,129）</button></div>
     <div class="mu" id="msg" style="color:red"></div></div>
   <div class="card"><b>記錄已轉帳（誰已付給誰，台幣）</b>
     <div class="row"><select id="tf">${N.map(n => `<option>${n}</option>`).join("")}</select><span style="flex:0;align-self:center">→</span><select id="tt">${N.map((n, i) => `<option ${i == 0 ? "selected" : ""}>${n}</option>`).join("")}</select></div>
@@ -169,6 +169,10 @@ document.addEventListener("click", async ev => {
   if (t.id == "pdep") {
     await set(ref(db, `rooms/${ROOM}/records/paid-dep-mei`), { d: "[轉帳]包車訂金", amt: 225, cur: "TWD", by: "小美", sp: ["ANITA"], ts: Date.now() });
     await set(ref(db, `rooms/${ROOM}/records/paid-dep-kelly`), { d: "[轉帳]包車訂金", amt: 225, cur: "TWD", by: "Kelly", sp: ["ANITA"], ts: Date.now() });
+  }
+  if (t.id == "hotel19") {
+    // 固定 id：重複按只會覆蓋同一筆，不會重複記帳
+    await set(ref(db, `rooms/${ROOM}/records/hotel-1219`), { d: "12/19 飯店 Ishigaki Seaside Hotel（Anita 已付，約NT$8,129.44，實際以帳單為準）", amt: 8129.44, cur: "TWD", by: "ANITA", sp: N.slice(), ts: Date.now() });
   }
   if (t.id == "dep") {
     await set(ref(db, `rooms/${ROOM}/records/charter-dep`), { d: "包車訂金（Anita 已付）", amt: 900, cur: "TWD", by: "ANITA", sp: N.slice(), ts: Date.now() });
