@@ -16,7 +16,7 @@ export const PLACES = {
   ishAir: { re: /新石垣空港|NH1770|IT736/, ll: [24.3966, 124.2449], label: "新石垣機場", side: "r" },
   toyoko: { re: /東橫INN/, ll: [24.3368, 124.1520], label: "東橫INN", side: "l" },
   market: { re: /公設市場/, ll: [24.3407, 124.1573], label: "公設市場", side: "l" },
-  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: "石垣港離島碼頭（搭船往幻影島・竹富島）", side: "b" },
+  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: "石垣港離島碼頭（搭船往竹富島）", side: "b" },
   ushigaki: { re: /USHIGAKI/, ll: [24.3418, 124.1598], label: "USHIGAKI", side: "r", approx: true },
   mirais: { re: /Mirais|314 Okawa/, ll: [24.3443, 124.1556], label: "Mirais 租車", side: "l" },
   adan: { re: /あだん亭/, ll: [24.3420, 124.1598], label: "あだん亭", side: "b" },
@@ -26,7 +26,7 @@ export const PLACES = {
   art: { re: /藝術飯店|Art Hotel/, ll: [24.3431, 124.1611], label: "藝術飯店", side: "r" },
   tamatori: { re: /玉取崎/, ll: [24.4885, 124.2770], label: "玉取崎展望台", side: "l" },
   yaima: { re: /八重山村|Yaima/, ll: [24.3876, 124.1318], label: "八重山村", side: "l" },
-  cave: { re: /鍾乳洞/, ll: [24.3555, 124.1680], label: "鍾乳洞", side: "r" },
+  cave: { re: /鐘乳洞|鍾乳洞/, ll: [24.3555, 124.1680], label: "鐘乳洞", side: "r" },
   sana: { re: /サンエー|San-A|真榮里/, ll: [24.3450, 124.1745], label: "San-A 石垣シティ", side: "r" },
   shunya: { re: /旬家/, ll: [24.3405, 124.1560], label: "旬家", side: "l", approx: true },
   zanpa: { re: /殘波岬/, ll: [26.4405, 127.7135], label: "殘波岬", side: "l" },
@@ -54,7 +54,7 @@ const DAYS = {
       { title: "石垣島南部・竹富島", h: 60, fit: ["ishAir", "toyoko", "taketomi", "hamajima"], inset: 1, sb: "bl" },
       { title: "石垣市區（放大）", h: 34, fit: ["toyoko", "market", "port", "ushigaki"], pad: 0.3, plain: true },
     ],
-    extra: [{ from: "port", to: "taketomi", mode: "ship" }, { from: "port", to: "hamajima", mode: "ship" }],
+    extra: [{ from: "port", to: "taketomi", mode: "ship" }],
   },
   "12/19": {
     panels: [
@@ -87,7 +87,7 @@ const DAYS = {
 const W = 128; // mm
 if (process.env.GMAP != "0") {
   // Google 版：每天一張完整路線圖，不放市區放大圖（12/20 石垣、那霸兩個島各一張）
-  DAYS["12/18"].panels = [{ title: "DAY 1 路線：機場 → 市區 → 竹富島", h: 104, fit: ["ishAir", "toyoko", "taketomi", "hamajima"], pad: 0.14 }];
+  DAYS["12/18"].panels = [{ title: "DAY 1 路線：機場 → 市區 → 竹富島", h: 104, fit: ["ishAir", "toyoko", "taketomi"], pad: 0.14 }];
   DAYS["12/19"].panels = [{ title: "DAY 2 路線：石垣島自駕", h: 96, fit: ["kabira", "yaima", "cave", "toyoko", "seaside", "maxvalu"], pad: 0.12 }];
   DAYS["12/20"].panels = [{ title: "石垣島：川平 → 旬家 → 機場", h: 46, fit: ["seaside", "ishAir", "shunya"], pad: 0.2 }, { title: "那霸：機場 → OMO5 → 波上宮 → 國際通", h: 42, fit: ["nahaAir", "omo5", "naminoue", "kokusai"], pad: 0.3 }];
   DAYS["12/21"].panels = [{ title: "DAY 4 路線：沖繩本島包車", h: 100, fit: ["potama", "kouri", "genki", "murasaki", "parco", "daruma"], pad: 0.1 }];
