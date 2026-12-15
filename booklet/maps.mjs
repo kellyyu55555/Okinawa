@@ -38,9 +38,9 @@ export const PLACES = {
   potama: { re: /牧志|Potama|ポークたまご/, ll: [26.2140, 127.6905], label: "Potama", side: "b" },
   daruma: { re: /達摩寺|達磨/, ll: [26.2152, 127.7230], label: "達摩寺", side: "r" },
   izumo: { re: /出雲大社/, ll: [26.2370, 127.7005], label: "出雲大社", side: "r" },
-  kouri: { re: /古宇利/, ll: [26.7000, 128.0230], label: "古宇利島", side: "r" },
+  uni: { re: /しらさ/, ll: [26.6984, 128.0268], label: "しらさ食堂（海膽蓋飯）", side: "r" },
+  otower: { re: /海洋塔|オーシャンタワー/, ll: [26.7004, 128.0242], label: "古宇利島海洋塔", side: "l" },
   sbux: { re: /星巴克/, ll: [26.5935, 127.9735], label: "星巴克 名護", side: "r" },
-  genki: { re: /元氣村|元気村/, ll: [26.6560, 127.9120], label: "本部元氣村", side: "l" },
   murasaki: { re: /むら咲むら/, ll: [26.4010, 127.7240], label: "むら咲むら", side: "l" },
   parco: { re: /PARCO/, ll: [26.2525, 127.7045], label: "PARCO CITY", side: "l" },
   taketomi: { ll: [24.3275, 124.0880], label: "竹富島", side: "t" },
@@ -73,7 +73,7 @@ const DAYS = {
   "12/21": {
     start: "omo5",
     panels: [
-      { title: "沖繩本島包車路線", h: 60, fit: ["omo5", "kouri", "genki", "murasaki", "parco"], inset: 1 },
+      { title: "沖繩本島包車路線", h: 60, fit: ["omo5", "uni", "otower", "sbux", "murasaki", "parco"], inset: 1 },
       { title: "那霸市區（放大）", h: 33, fit: ["omo5", "potama", "daruma", "izumo", "parco"], pad: 0.25 },
     ],
   },
@@ -90,7 +90,7 @@ if (process.env.GMAP != "0") {
   DAYS["12/18"].panels = [{ title: "DAY 1 路線：機場 → 市區 → 竹富島", h: 104, fit: ["ishAir", "toyoko", "taketomi"], pad: 0.14 }];
   DAYS["12/19"].panels = [{ title: "DAY 2 路線：石垣島自駕", h: 96, fit: ["kabira", "yaima", "cave", "toyoko", "seaside", "maxvalu"], pad: 0.12 }];
   DAYS["12/20"].panels = [{ title: "石垣島：川平 → 旬家 → 機場", h: 46, fit: ["seaside", "ishAir", "shunya"], pad: 0.2 }, { title: "那霸：機場 → OMO5 → 波上宮 → 國際通", h: 42, fit: ["nahaAir", "omo5", "naminoue", "kokusai"], pad: 0.3 }];
-  DAYS["12/21"].panels = [{ title: "DAY 4 路線：沖繩本島包車", h: 100, fit: ["potama", "kouri", "genki", "murasaki", "parco", "daruma"], pad: 0.1 }];
+  DAYS["12/21"].panels = [{ title: "DAY 4 路線：沖繩本島包車", h: 100, fit: ["potama", "uni", "otower", "sbux", "murasaki", "parco", "daruma"], pad: 0.1 }];
   DAYS["12/22"].panels = [{ title: "DAY 5 路線：OMO5 → 那霸機場", h: 90, fit: ["omo5", "nahaAir"], pad: 0.6 }];
 }
 const findPlace = s => Object.keys(PLACES).find(k => PLACES[k].re && PLACES[k].re.test(`${s.n} ${s.a || ""}`));
@@ -145,10 +145,10 @@ const MI = {
 };
 const ICON_OF = {
   ishAir: "air", nahaAir: "air", toyoko: "hotel", seaside: "hotel", art: "hotel", omo5: "hotel",
-  market: "food", ushigaki: "food", adan: "food", shunya: "food", kouri: "bridge", ushi: "food", potama: "food",
+  market: "food", ushigaki: "food", adan: "food", shunya: "food", uni: "food", otower: "view", ushi: "food", potama: "food",
   port: "ship", taketomi: "ship", hamajima: "ship", mirais: "car", maxvalu: "cart", sana: "cart", kokusai: "cart", parco: "cart",
   kabira: "view", tamatori: "view", yaima: "view", cave: "cave", naminoue: "shrine", daruma: "shrine", izumo: "shrine",
-  sbux: "coffee", genki: "dolphin", murasaki: "lantern", zanpa: "light",
+  sbux: "coffee", murasaki: "lantern", zanpa: "light",
 };
 const mini = (k, x, y, s = 4.6) => `<g transform="translate(${(x - s / 2).toFixed(2)},${(y - s / 2).toFixed(2)}) scale(${(s / 24).toFixed(4)})" stroke-linecap="round" stroke-linejoin="round">${MI[k] || ""}</g>`;
 
