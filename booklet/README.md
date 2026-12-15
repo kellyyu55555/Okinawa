@@ -21,7 +21,7 @@ node booklet/build.mjs
 
 ## 列印
 - 一般 A5 紙：直接以「實際大小 / 100%」列印 `okinawa-booklet-a5.pdf`。
-- A4 騎馬釘：`python3 booklet/impose.py booklet/okinawa-booklet-a5.pdf 輸出.pdf` 會拼成 A4 橫向小冊子；用 A4 橫向、雙面、**長邊翻頁**列印，整疊對折、中間釘起來。
+- A4 騎馬釘：`python3 booklet/impose.py booklet/okinawa-booklet-a5.pdf 輸出.pdf` 會拼成 A4 橫向小冊子；用 A4 橫向、雙面、**長邊翻頁**列印，整疊對折、中間釘起來。列印版用白色底：`WHITE=1 node booklet/build.mjs` 再拼版。
 
 ## 每日路線地圖（Google 地圖風格）
 - 底圖（道路、陸地、水域、綠地）和路線資料來自 Overture Maps（含 © OpenStreetMap contributors），路線在道路網上自己計算最短路徑，結果存在 `booklet/gmaps.json`；每天的 Google 地圖導航 QR code 存在 `booklet/gqr.json`。

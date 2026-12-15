@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { extract } from "./extract.mjs";
 import { mapPage, MAP_CSS, MAP_TEXT, GMAP_CSS } from "./maps.mjs";
 import { spotPage, SPOT_CSS, SPOT_TEXT } from "./spots.mjs";
-const SPOT_PAGES = { "12/20": [[["naminoue"], "波上宮 攻略", "蓋在海邊懸崖上的神社"], [["kokusai"], "國際通 攻略", "那霸最熱鬧的商店街"]], "12/21": [[["kouri"], "古宇利島 攻略", "跨海大橋 × 蝦蝦飯"], [["parco"], "PARCO CITY 攻略", "包車終點的晚餐購物"]] };
+const SPOT_PAGES = { "12/18": [[["taketomi"], "竹富島 攻略", "紅瓦村落 × 水牛車"]], "12/20": [[["naminoue"], "波上宮 攻略", "蓋在海邊懸崖上的神社"], [["kokusai"], "國際通 攻略", "那霸最熱鬧的商店街"]], "12/21": [[["kouri"], "古宇利島 攻略", "海膽蓋飯 × 海洋塔"], [["parco"], "PARCO CITY 攻略", "包車終點的晚餐購物"]] };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -93,7 +93,7 @@ const TITLE = {
   "12/18": ["石垣島", "抵達石垣・竹富島水牛車"],
   "12/19": ["石垣島", "自駕：鐘乳洞・八重山村・川平灣"],
   "12/20": ["石垣 → 那霸", "飛往沖繩本島・波上宮・國際通"],
-  "12/21": ["沖繩本島北部", "包車：古宇利・海豚・琉球燈籠節"],
+  "12/21": ["沖繩本島北部", "包車：古宇利島・海洋塔・琉球燈籠節"],
   "12/22": ["那霸 → 桃園", "回家囉"],
 };
 const dayTitle = d => TITLE[d.k] || [d.k, ""];
@@ -336,7 +336,7 @@ const MARKS = {
   "12/18": [[/寄放行李/, "交通二選一（見右頁 ①）"], [/水牛車/, "12 月風大可能停航，前一天看業者通知"], [/USHIGAKI/, "走路或計程車（見右頁 ③）"]],
   "12/19": [[/租車取車/, "東橫INN→市內店約 1 公里，拖行李建議計程車"], [/鐘乳洞/, "09:00 取車要辦手續，約 09:40 才到"], [/川平灣/, "這天行程沒有排午餐（見右頁 ②）"], [/開到川平/, "入住後開回市區約 30–40 分，建議 17:00 前出發"], [/あだん亭/, "週六晚上建議先訂位；回川平的計程車先約好"]],
   "12/20": [[/早餐＋退房/, "這天沒有車，前一晚請飯店叫好計程車"], [/旬家/, "09:35 前從飯店出發（約 45–50 分），前一晚訂好大型計程車"], [/OMO5 放行李/, "看當天時間決定（見右頁 ①）"]],
-  "12/21": [[/Potama/, "營業時間各來源不一，請先確認"], [/微笑海豚/, "目前還沒預約，請盡快在 owf.jp 預約 15:00 場"], [/燈籠節/, "16:50 到、17:30 才點燈，中間約 40 分（見右頁 ②）"], [/PARCO/, "週一晚上 58 號往南可能塞車"]],
+  "12/21": [[/Potama/, "營業時間各來源不一，請先確認"], [/しらさ/, "海膽有季節限制，出發前打電話問（見右頁 ①）"], [/燈籠節/, "16:10 到、17:30 才點燈，中間約 80 分（見右頁 ②）"], [/PARCO/, "週一晚上 58 號往南可能塞車"]],
   "12/22": [[/MM921/, "那霸機場 6:00 才開門；單軌首班趕不上，前一晚預約計程車"]],
 };
 const OPTS = {
@@ -354,8 +354,8 @@ const OPTS = {
     ["到那霸後（15:30 落地）", ["先搭計程車到 OMO5（約 15–20 分）放行李，再去波上宮", "不放行李：從機場直接搭計程車去波上宮，晚餐後再回 OMO5 入住"], "看當天實際下飛機的時間：16:00 前到得了 OMO5 → A；來不及 → B"],
   ],
   "12/21": [
-    ["本部元氣村 微笑海豚（15:00）", ["先上官網 owf.jp 預約 15:00 這場", "約不到：跳過海豚，其他時間照原定"], "出發前就要決定，越早預約越好"],
-    ["燈籠節點燈前的空檔（16:50–17:30）", ["在むら咲むら 園區先逛", "附近的殘波岬看夕陽（從むら咲むら 車程約 5 分，日落約 17:45）"], "天氣好、想看夕陽 → B；17:30 前回到燈籠節"],
+    ["海膽蓋飯 しらさ食堂（11:15）", ["有海膽：照原定吃海膽蓋飯", "沒有海膽：在しらさ改點其他海鮮定食，或換島上其他餐廳"], "12/20 晚上先打 0980-51-5252 問有沒有海膽"],
+    ["燈籠節點燈前的空檔（16:10–17:30）", ["在むら咲むら 園區先逛", "附近的殘波岬看海景（從むら咲むら 車程約 5 分，日落約 17:45）"], "天氣好 → B；17:30 前回到燈籠節"],
     ["包車時間（09:00–約 19:30）", ["照原定：約 10.5 小時，已和司機談好以 10 小時費用計算", "塞車再延後：超過約定時間怎麼算，當天和司機確認"], "盡量照 19:30 在 PARCO CITY 結束 → A"],
   ],
   "12/22": [
@@ -394,7 +394,7 @@ const NIGHT = [
   ["出發前一晚（12/17）", ["IT736 06:35 起飛，確認去桃園 T1 的交通", "看 12/18 竹富島船班有沒有停航通知"]],
   ["12/18 晚上", ["明天 09:00 取車：台灣駕照正本＋日文譯本", "請櫃台明早幫忙叫計程車去 Mirais 市內店", "看天氣決定川平灣要不要坐玻璃船"]],
   ["12/19 晚上", ["請飯店訂好 12/20 09:35 去旬家（白保）的計程車，4 人＋行李建議大型車"]],
-  ["12/20 晚上", ["確認海豚有沒有約到", "和司機確認 09:00 達摩寺接送", "燈籠節空檔：先逛園區或去殘波岬"]],
+  ["12/20 晚上", ["打電話問しらさ食堂有沒有海膽（0980-51-5252）", "和司機確認 09:00 達摩寺接送", "燈籠節空檔：先逛園區或去殘波岬"]],
   ["12/21 晚上", ["ANITA、小美：預約 12/22 清晨去機場的計程車", "整理行李（樂桃行李限制）"]],
 ];
 const weatherPage = sec("天氣與每晚要決定的事", "WEATHER & TONIGHT", `<div class="wx"><div class="wxc"><b>石垣島</b><span>12 月中旬平均約 <em>20.6°C</em></span></div><div class="wxc"><b>那霸</b><span>12 月中旬平均約 <em>19.0°C</em></span></div></div>
@@ -406,12 +406,12 @@ const MEALS = [
   ["12/18", "—（早班機）", meal("12/18", /公設市場/), meal("12/18", /USHIGAKI/)],
   ["12/19", "東橫INN（含早餐）", "行程沒有排（見 DAY 2 右頁）", meal("12/19", /あだん亭/)],
   ["12/20", "石垣海景飯店（含不含早餐請看訂房）", meal("12/20", /旬家/), meal("12/20", /琉球之牛/)],
-  ["12/21", meal("12/21", /Potama/), meal("12/21", /蝦蝦飯/), meal("12/21", /PARCO/)],
+  ["12/21", meal("12/21", /Potama/), meal("12/21", /海膽/), meal("12/21", /PARCO/)],
   ["12/22", "—", "—", "—"],
 ];
 const mealsPage = sec("三餐一覽", "MEALS", `<table class="ml"><thead><tr><th></th><th>早餐</th><th>午餐</th><th>晚餐</th></tr></thead><tbody>${MEALS.map(r => `<tr><th>${e(r[0])}</th>${r.slice(1).map(c => `<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
 <p class="hint">這趟沒有小孩同行，所以「孩子作息」這頁改成三餐一覽。</p>`, "mealp");
-const PRE = ["台灣駕照正本＋日文譯本（12/19 自駕）", "本部元氣村 微笑海豚：官網 owf.jp 預約 15:00 場", "島料理居酒屋 あだん亭：要不要訂位", "琉球燈籠節：入場方式與門票（線上購票較便宜）", "包車：確認司機可在達摩寺接送", "小美的 Klook 水牛車訂單：確認是否成立（12/16 前可免費取消）", "八重山村 KKday 票券：有沒有限定入場時段", "Visit Japan Web 入境資料", "網卡／eSIM", "日幣現金、信用卡", "旅平險"];
+const PRE = ["台灣駕照正本＋日文譯本（12/19 自駕）", "古宇利島海洋塔：可先網路預購門票（成人 ¥1,000）", "島料理居酒屋 あだん亭：要不要訂位", "琉球燈籠節：入場方式與門票（線上購票較便宜）", "包車：確認司機可在達摩寺接送", "小美的 Klook 水牛車訂單：確認是否成立（12/16 前可免費取消）", "八重山村 KKday 票券：有沒有限定入場時段", "Visit Japan Web 入境資料", "網卡／eSIM", "日幣現金、信用卡", "旅平險"];
 const prePage = sec("出發前清單", "BEFORE YOU GO", `<div class="pk big">${PRE.map(p => `<label><i class="cb"></i>${e(p)}</label>`).join("")}${"<label><i class=\"cb\"></i><u></u></label>".repeat(4)}</div>`, "prep");
 const packingBig = sec("行李清單", "PACKING LIST", `<div class="pk big">${PACK.map(p => `<label><i class="cb"></i>${e(p)}</label>`).join("")}${"<label><i class=\"cb\"></i><u></u></label>".repeat(4)}</div>`, "packp");
 const EMG = [
@@ -421,24 +421,22 @@ const EMG = [
   ["東橫INN 沖繩石垣島（12/18）", "+81 980-88-1045"], ["石垣海景飯店（12/19）", "+81 980-88-2421"], ["OMO5 沖繩那霸（12/20–22）", "那霸市松山 1-3-16・電話見訂房信"],
   ["Mirais 租車 市內店（12/19）", "mirais.ishigakijima@bacar.jp"],
 ];
-const emgPage = sec("緊急聯絡", "EMERGENCY", `<div class="em">${EMG.map(([a, b]) => `<div class="emr"><span>${e(a)}</span><b>${e(b)}</b></div>`).join("")}</div>
-<div class="fill"><span>旅平險公司／保單號碼／旅伴電話</span>${"<i></i>".repeat(5)}</div>`, "emp");
 const ADDR = [
   ["12/18", "東橫INN 沖繩石垣島", "沖繩縣石垣市浜崎町3-2-12（〒907-0013）", "+81 980-88-1045"],
-  ["12/18", "石垣港離島碼頭（石垣港離島ターミナル）", "石垣港・東橫INN 旁", ""],
   ["12/19", "Mirais 租車 市內店", "石垣市大川314（〒907-0004）", "mirais.ishigakijima@bacar.jp"],
   ["12/19", "八重山村 Yaima Village", "石垣市名蔵967-1（〒907-0021）", ""],
   ["12/19", "島料理居酒屋 あだん亭", "石垣市大川430 1F 東", "+81 50-5484-9563"],
   ["12/19–20", "石垣海景飯店 Ishigaki Seaside Hotel", "石垣市川平154-12（〒907-0453）", "+81 980-88-2421"],
-  ["12/20", "波上宮", "那霸市若狹 1-25-11", "098-868-3697"],
   ["12/20–22", "OMO5 沖繩那霸", "那霸市松山 1-3-16", "電話見訂房信"],
   ["12/21", "西來院 達摩寺（包車集合）", "那霸市首里", "+81-98-884-1077"],
-  ["12/21", "出雲大社 沖繩分社", "那霸市古島1-16-13（單軌古島站步行約3分）", "098-885-0346"],
-  ["12/21", "本部元氣村（微笑海豚）", "本部町浜元410", "預約：owf.jp"],
+  ["12/21", "出雲大社 沖繩分社", "那霸市古島1-16-13", "098-885-0346"],
+  ["12/21", "しらさ食堂（海膽蓋飯）", "今歸仁村古宇利176", "0980-51-5252"],
   ["12/21", "體驗王國 むら咲むら（燈籠節）", "沖繩縣中頭郡讀谷村高志保1020-1", ""],
-  ["12/21", "PARCO CITY", "浦添市西洲 3-1-1", ""],
-  ["購物", "世豊商店", "那霸市壺屋 1-7-15（〒902-0065）", ""],
 ];
+const emgPage = sec("緊急聯絡・地址電話", "EMERGENCY & ADDRESS", `<div class="em">${EMG.slice(0, 6).map(([a, b]) => `<div class="emr"><span>${e(a)}</span><b>${e(b)}</b></div>`).join("")}</div>
+<h3 class="di-h">住宿・訂位・景點</h3><table class="ml ad"><tbody>${ADDR.map(r => `<tr><th>${e(r[0])}</th><td><b>${e(r[1])}</b><small>${e(r[2])}</small></td><td class="nw">${e(r[3])}</td></tr>`).join("")}</tbody></table>
+`, "emp");
+
 const addrPage = sec("地址・電話一覽", "ADDRESS BOOK", `<table class="ml ad"><tbody>${ADDR.map(r => `<tr><th>${e(r[0])}</th><td><b>${e(r[1])}</b><small>${e(r[2])}</small></td><td class="nw">${e(r[3])}</td></tr>`).join("")}</tbody></table>
 <p class="hint">訂單號碼都在每天的「當天資訊」頁；其他地點用每天地圖頁的 QR code 開 Google 地圖導航。</p>`, "adp");
 const sepPage = (t, en, note) => `<article class="guide sep"><div class="sep-in">${IC.spark}<h2>${e(t)}</h2><small>${e(en)}</small><p>${e(note)}</p></div></article>`;
@@ -454,9 +452,9 @@ function html2(fontCss = "", pad = 1, fill = 0) {
     // 每天 4 頁：跨頁 1＝時間表｜路線地圖；跨頁 2＝A／B 方案｜景點攻略或當天筆記
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [ttPage(d, i + 1), mapPage(d, i + 1, mh), abPage(d, i + 1), sp.length ? spotPage(...sp[0]) : dayMemo(d, i + 1)]; }),
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), mapPage(d, i + 1, mh), abPage(d, i + 1), sp.length ? spotPage(...sp[0]) : dayMemo(d, i + 1)]; }),
     mealsPage, prePage, packingBig, emgPage,
-    addrPage, coupons, shopping, japanese,
+    coupons, shopping, japanese,
     ...Array.from({ length: pad }, (_, i) => notesPage(i + 1)), back].join("\n");
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
@@ -518,7 +516,41 @@ function dayInfo(d, n) {
   ${nt ? `<h3 class="di-h">今晚要確認</h3><div class="nt">${nt[1].map(x => `<label><i class="cb"></i>${e(x)}</label>`).join("")}</div>` : ""}
   </article>`;
 }
+// 列印版：頁面底色改白色，原本白色的卡片改成淡粉米色＋細框，在白紙上看得出層次
+const WHITE_CSS = `
+:root{--bg:#fff}html,body{background:#fff}@page{background:#fff}
+.abo>div{background:#fdf1ec;border:1px solid #f1d2c8}
+.ab .abq,.di-ml div{background:#fffaf6}
+.mapday .mp.gm figcaption{background:#fdf1ec;border-bottom:1px solid #f1d2c8}
+`;
+// 大字版：主要文字 16pt、細項 13pt（地圖內的字不動）
+const BIG_CSS = `
+article:not(.cover):not(.back) :not(svg):not(svg *){font-size:15pt !important;line-height:1.22 !important}
+article .gh span,article h3,article h4,article .tt-b b,article .tth b,article .ab h4,article .di-h,article .bkr h4,article .emr span,article .emr b,article .pk.big label,article .nt label,article .ml td b,article .jp .zh,article .jp .ja,article .flt .fh b,article .spot .sh .st span,article .spot .cn{font-size:18pt !important}
+article .tth b{font-size:22pt !important}article .tt-t time{font-size:18pt !important}
+article .gh small,article .tth .ttd,article .tth .ttp{font-size:15pt !important}
+.ttl li{grid-template-columns:22mm 7mm 1fr}
+.abo{grid-template-columns:1fr}
+.di-ml{grid-template-columns:1fr}
+.spot .art{height:26mm}.spot.one img.art,.spot.one .art{height:40mm}
+.pk.big label:has(u),.fill{display:none}
+article .tt-f{display:none}
+.mapday .mp.gm svg{width:66% !important;height:auto !important;margin:0 auto;display:block}
+.mapday .mkey,.mapday .gkey,.mapday p.mk{display:none}
+.g-lb{font-size:6.5px !important;stroke-width:1.4px}
+.mapday .mlg li,.mapday .mlg li *{font-size:12pt !important;line-height:1.2 !important}.g-qr span,.g-qr b{font-size:12pt !important}
+.spot .tip li{font-size:15pt !important}.spot .card{padding-bottom:1mm}
+.spot .art{height:18mm}.spot.one img.art,.spot.one .art{height:24mm}.spot .sh{margin-bottom:1.5mm}
+.flt .fm,.flt .fr{font-size:12pt !important}
+article.cover .ctop,article.cover .cday,article.cover .members span,article.back .bk-in small,article.back .bk-in span{font-size:12pt !important}article.back .bk-in span{font-size:14pt !important}
+article li,article tr,article .card,article .abo>div,article .di-ml div,article .bkr,article .emr,article .tip,article .jp>div,article .ml tr,article .pk label,article figure,article .wxc{break-inside:avoid}
+article h2,article h3,article h4,article .di-h{break-after:avoid}
+.mapday svg .sb{display:none}
+.spot .body,.spot.one .body{display:block !important}.spot .sc{height:auto !important}article .ab-f{display:none}
+`;
 const DI_CSS = `
+.emp .em .emr{padding:1.1mm .5mm;font-size:10.5pt}.emp .em .emr b{font-size:12pt}.emp .di-h{margin-top:2.4mm}.emp .ad td,.emp .ad th{padding:.7mm 1mm}
+
 .di .di-wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2.4mm;margin-bottom:1.2mm}.di .wxc{background:#e9f4fa;border-radius:3mm;padding:.8mm 2.4mm;text-align:center}.di .wxc b{display:inline;font-weight:400;font-size:11pt;color:#3f8fc0;margin-right:2mm}.di .wxc span{font-size:10pt}.di .wxc em{font:700 14pt "Kalam",cursive;font-style:normal;color:var(--red)}
 .di-tip{display:flex;gap:1.4mm;align-items:center;font-size:10pt;color:var(--mu);margin:0 0 1.2mm}.di-tip .i{width:4.4mm;height:4.4mm;color:var(--red);flex:none}
 .di-h{font-size:11.5pt;font-weight:400;color:var(--red);margin:1.6mm 0 .6mm;border-bottom:1.2px dashed var(--line);padding-bottom:.4mm}
@@ -526,18 +558,19 @@ const DI_CSS = `
 .di table.bk{font-size:8.6pt}.di .bk td{padding:.7mm 1mm;line-height:1.24}.di .bk td small.cf{display:block;line-height:1.2}.di .bk td .wn{color:var(--red)}.di .bk td b{font-weight:400;color:var(--tx);font-size:10pt}
 .di .nt label{font-size:10.5pt;margin-bottom:.6mm}.di .lgr{font-size:8.8pt;line-height:1.2;margin-bottom:0}.di .lgr .i{width:3.6mm;height:3.6mm}
 `;
+const PRE_FILL = [];
 function html3(fontCss = "", pad = 2, fill = []) {
   const body = [
     cover, flights, prePage,
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
     packingBig, emgPage,
-    addrPage, coupons, shopping, japanese,
-    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n");
+    coupons, shopping, japanese,
+    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n").replace(/見右頁/g, process.env.BIG == "1" ? "見方案頁" : "見右頁").replace(/見 DAY (\d) 右頁/g, (m, n) => process.env.BIG == "1" ? `見 DAY ${n} 方案頁` : m);
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}</style></head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
 <body>${body}</body></html>`;
 }
 
@@ -598,11 +631,21 @@ async function main() {
   const count = b => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
   const { execFileSync } = require("node:child_process");
   const where = () => JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
-d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '時間表' in d[i].get_textpage().get_text_range()[:60]]))`, pdfFile]).toString());
-  let fill = (process.env.FILL ?? "12/18").split(",").filter(Boolean), pad = +(process.env.PAD ?? 1);
+d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '・時間表' in d[i].get_textpage().get_text_range()[:60]]))`, pdfFile]).toString());
+  let fill = (process.env.FILL ?? "").split(",").filter(Boolean), pad = +(process.env.PAD ?? 2);
   let n = count(await render(pad, fill)); let tt = where();
+  if (process.env.BIG == "1") {  // 大字版：每天的時間表都從左頁開始，不夠就補一頁筆記
+    for (let k = 0; k < 6; k++) {
+      const multi = JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
+d=p.PdfDocument(sys.argv[1]);t=[d[i].get_textpage().get_text_range()[:80] for i in range(len(d))];print(json.dumps([('・路線地圖' not in t[i]) for i in range(len(d))]))`, pdfFile]).toString());
+      const odd = tt.findIndex(p => p % 2 == 1 && multi[p]); if (odd < 0) break;  // 只有跨兩頁的時間表才需要從左頁開始
+      PRE_FILL.push(D[odd].k); n = count(await render(pad, fill)); tt = where();
+    }
+    { const base = n - pad; pad = (4 - base % 4) % 4; if (pad + PRE_FILL.length < 2) pad += 4; }  // 筆記總數盡量只留 2 頁
+    n = count(await render(pad, fill)); tt = where();
+  }
   await browser.close();
-  const bad = tt.filter((p, i) => p % 2 == 1 || false);
-  console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad} 頁筆記）・時間表在第 ${tt.join("、")} 頁${bad.length ? "　⚠️ 跨頁沒對齊：" + bad.join("、") : ""}`);
+  const bad = [];
+  console.log(`✅ ${path.relative(process.cwd(), pdfFile)}：${n} 頁（含 ${pad + PRE_FILL.length} 頁筆記）・時間表在第 ${tt.join("、")} 頁${bad.length ? "　⚠️ 跨頁沒對齊：" + bad.join("、") : ""}`);
 }
 main().catch(x => { console.error(x); process.exit(1); });

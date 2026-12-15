@@ -16,7 +16,7 @@ export const PLACES = {
   ishAir: { re: /新石垣空港|NH1770|IT736/, ll: [24.3966, 124.2449], label: "新石垣機場", side: "r" },
   toyoko: { re: /東橫INN/, ll: [24.3368, 124.1520], label: "東橫INN", side: "l" },
   market: { re: /公設市場/, ll: [24.3407, 124.1573], label: "公設市場", side: "l" },
-  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: "石垣港離島碼頭（搭船往竹富島）", side: "b" },
+  port: { re: /離島碼頭|離島ターミナル/, ll: [24.3363, 124.1566], label: process.env.BIG == "1" ? "離島碼頭→竹富島" : "石垣港離島碼頭（搭船往竹富島）", side: "b" },
   ushigaki: { re: /USHIGAKI/, ll: [24.3418, 124.1598], label: "USHIGAKI", side: "r", approx: true },
   mirais: { re: /Mirais|314 Okawa/, ll: [24.3443, 124.1556], label: "Mirais 租車", side: "l" },
   adan: { re: /あだん亭/, ll: [24.3420, 124.1598], label: "あだん亭", side: "b" },
@@ -38,9 +38,9 @@ export const PLACES = {
   potama: { re: /牧志|Potama|ポークたまご/, ll: [26.2140, 127.6905], label: "Potama", side: "b" },
   daruma: { re: /達摩寺|達磨/, ll: [26.2152, 127.7230], label: "達摩寺", side: "r" },
   izumo: { re: /出雲大社/, ll: [26.2370, 127.7005], label: "出雲大社", side: "r" },
-  kouri: { re: /古宇利/, ll: [26.7000, 128.0230], label: "古宇利島", side: "r" },
+  uni: { re: /しらさ/, ll: [26.6984, 128.0268], label: "しらさ食堂（海膽蓋飯）", side: "r" },
+  otower: { re: /海洋塔|オーシャンタワー/, ll: [26.7004, 128.0242], label: "古宇利島海洋塔", side: "l" },
   sbux: { re: /星巴克/, ll: [26.5935, 127.9735], label: "星巴克 名護", side: "r" },
-  genki: { re: /元氣村|元気村/, ll: [26.6560, 127.9120], label: "本部元氣村", side: "l" },
   murasaki: { re: /むら咲むら/, ll: [26.4010, 127.7240], label: "むら咲むら", side: "l" },
   parco: { re: /PARCO/, ll: [26.2525, 127.7045], label: "PARCO CITY", side: "l" },
   taketomi: { ll: [24.3275, 124.0880], label: "竹富島", side: "t" },
@@ -73,7 +73,7 @@ const DAYS = {
   "12/21": {
     start: "omo5",
     panels: [
-      { title: "沖繩本島包車路線", h: 60, fit: ["omo5", "kouri", "genki", "murasaki", "parco"], inset: 1 },
+      { title: "沖繩本島包車路線", h: 60, fit: ["omo5", "uni", "otower", "sbux", "murasaki", "parco"], inset: 1 },
       { title: "那霸市區（放大）", h: 33, fit: ["omo5", "potama", "daruma", "izumo", "parco"], pad: 0.25 },
     ],
   },
@@ -90,7 +90,7 @@ if (process.env.GMAP != "0") {
   DAYS["12/18"].panels = [{ title: "DAY 1 路線：機場 → 市區 → 竹富島", h: 104, fit: ["ishAir", "toyoko", "taketomi"], pad: 0.14 }];
   DAYS["12/19"].panels = [{ title: "DAY 2 路線：石垣島自駕", h: 96, fit: ["kabira", "yaima", "cave", "toyoko", "seaside", "maxvalu"], pad: 0.12 }];
   DAYS["12/20"].panels = [{ title: "石垣島：川平 → 旬家 → 機場", h: 46, fit: ["seaside", "ishAir", "shunya"], pad: 0.2 }, { title: "那霸：機場 → OMO5 → 波上宮 → 國際通", h: 42, fit: ["nahaAir", "omo5", "naminoue", "kokusai"], pad: 0.3 }];
-  DAYS["12/21"].panels = [{ title: "DAY 4 路線：沖繩本島包車", h: 100, fit: ["potama", "kouri", "genki", "murasaki", "parco", "daruma"], pad: 0.1 }];
+  DAYS["12/21"].panels = [{ title: "DAY 4 路線：沖繩本島包車", h: 100, fit: ["potama", "uni", "otower", "sbux", "murasaki", "parco", "daruma"], pad: 0.1 }];
   DAYS["12/22"].panels = [{ title: "DAY 5 路線：OMO5 → 那霸機場", h: 90, fit: ["omo5", "nahaAir"], pad: 0.6 }];
 }
 const findPlace = s => Object.keys(PLACES).find(k => PLACES[k].re && PLACES[k].re.test(`${s.n} ${s.a || ""}`));
@@ -145,10 +145,10 @@ const MI = {
 };
 const ICON_OF = {
   ishAir: "air", nahaAir: "air", toyoko: "hotel", seaside: "hotel", art: "hotel", omo5: "hotel",
-  market: "food", ushigaki: "food", adan: "food", shunya: "food", kouri: "bridge", ushi: "food", potama: "food",
+  market: "food", ushigaki: "food", adan: "food", shunya: "food", uni: "food", otower: "view", ushi: "food", potama: "food",
   port: "ship", taketomi: "ship", hamajima: "ship", mirais: "car", maxvalu: "cart", sana: "cart", kokusai: "cart", parco: "cart",
   kabira: "view", tamatori: "view", yaima: "view", cave: "cave", naminoue: "shrine", daruma: "shrine", izumo: "shrine",
-  sbux: "coffee", genki: "dolphin", murasaki: "lantern", zanpa: "light",
+  sbux: "coffee", murasaki: "lantern", zanpa: "light",
 };
 const mini = (k, x, y, s = 4.6) => `<g transform="translate(${(x - s / 2).toFixed(2)},${(y - s / 2).toFixed(2)}) scale(${(s / 24).toFixed(4)})" stroke-linecap="round" stroke-linejoin="round">${MI[k] || ""}</g>`;
 
@@ -328,6 +328,7 @@ export const MAP_CSS = `
 
 /* ---------- Google 地圖風格（底圖與路線由 gmaps.py 用 OpenStreetMap／Overture 道路資料算好） ---------- */
 function gPanel(cfg, panel, all, segs, P, hideBox, G) {
+  const PS = process.env.BIG == "1" ? 2.6 : 1;
   const { h } = panel;
   const inside = ([x, y]) => x > -2 && x < W + 2 && y > -2 && y < h + 2;
   const hidden = k => hideBox && (([x, y]) => x > hideBox[0] && x < hideBox[2] && y > hideBox[1] && y < hideBox[3])(P(PLACES[k].ll));
@@ -340,20 +341,20 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
   const pts = Object.entries(all).filter(([k]) => inside(P(PLACES[k].ll)) && !hidden(k)).map(([k, nums]) => ({ k, p: P(PLACES[k].ll), nums: [...new Set(nums)].sort((a, b) => a - b) }));
   const cl = [];
   for (const q of pts) {
-    const c = cl.find(c => c.some(o => Math.hypot(o.p[0] - q.p[0], o.p[1] - q.p[1]) < 12));
+    const c = cl.find(c => c.some(o => Math.hypot(o.p[0] - q.p[0], o.p[1] - q.p[1]) < 12 * (PS > 1 ? 2.2 : 1)));
     if (c) c.push(q); else cl.push([q]);
   }
   const numTxt = n => n.length > 3 ? `${n[0]}–${n[n.length - 1]}` : n.join("・");
-  const twOf = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 2.7 : 1.5), 0);
+  const twOf = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 2.7 : 1.5), 0) * (process.env.BIG == "1" ? 2.45 : 1);
   const pinAt = (x, y, lab) => lab
-    ? `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)})"><path class="g-pin" d="M0 0C-.9-1.6-3.1-3.3-3.1-5.6a3.1 3.1 0 0 1 6.2 0C3.1-3.3.9-1.6 0 0z"/><text class="g-pn" y="-4.75" style="font-size:${lab.length > 2 ? 1.9 : 2.5}px">${e(lab)}</text></g>`
+    ? `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${PS})"><path class="g-pin" d="M0 0C-.9-1.6-3.1-3.3-3.1-5.6a3.1 3.1 0 0 1 6.2 0C3.1-3.3.9-1.6 0 0z"/><text class="g-pn" y="-4.75" style="font-size:${lab.length > 2 && PS == 1 ? 2.2 : 2.5}px">${e(lab)}</text></g>`
     : `<circle class="g-dot" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.3"/>`;
   const single = ({ k, p: [x, y], nums }) => {
     const pl = PLACES[k], label = pl.label + (pl.approx ? "≈" : ""), tw = twOf(label);
     let side = pl.side || "r";
-    if (side == "r" && x + 3.4 + tw > W - 1) side = "l"; else if (side == "l" && x - 3.4 - tw < 1) side = "r";
+    if (side == "r" && x + 3.4 * PS + tw > W - 1) side = "l"; else if (side == "l" && x - 3.4 * PS - tw < 1) side = "r";
     if ((side == "t" || side == "b") && (x + tw / 2 > W - 1 || x - tw / 2 < 1)) side = x > W / 2 ? "l" : "r";
-    const [tx, ty, an] = { r: [x + 3.4, y - 3.6, "start"], l: [x - 3.4, y - 3.6, "end"], t: [x, y - 8, "middle"], b: [x, y + 3.6, "middle"] }[side];
+    const [tx, ty, an] = { r: [x + 3.4 * PS, y - 3.6 * PS, "start"], l: [x - 3.4 * PS, y - 3.6 * PS, "end"], t: [x, y - 8 * PS, "middle"], b: [x, y + 4.5, "middle"] }[side];
     return `${pinAt(x, y, numTxt(nums))}<text class="g-lb" x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${an}">${e(label)}</text>`;
   };
   const marks = cl.map(c => {
@@ -362,15 +363,16 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
     const labs = c.map(q => PLACES[q.k].label + (PLACES[q.k].approx ? "≈" : ""));
     const maxw = Math.max(...labs.map(twOf));
     // 試幾個位置，挑不出界、不壓到其他圖釘的那一欄
-    const step = 5.4, n = c.length;
+    const n = c.length, L = Math.max(...c.map(q => numTxt(q.nums).length)), step = PS > 1 && L > 3 ? 3.4 * PS * 2 + 1 : 5.4 * (PS > 1 ? 1.85 : 1);
     const others = pts.filter(q => !c.includes(q));
-    const obox = others.map(q => { const t = twOf(PLACES[q.k].label); return [q.p[0] - 4 - t, q.p[0] + 4 + t, q.p[1] - 8, q.p[1] + 3]; });
+    const obox = others.map(q => { const t = twOf(PLACES[q.k].label); return [q.p[0] - 4 * PS - t, q.p[0] + 4 * PS + t, q.p[1] - 8 * PS, q.p[1] + (PLACES[q.k].side == "b" ? 4.5 + 7 * (PS > 1 ? 1.3 : 1) : 3)]; });
+    const RR = (PS > 1 ? 3.4 : 2.4) * PS + 1;
     const cands = [];
-    for (const dy of [0, 12, -12, 20, -20]) for (const [rt, off] of [[true, 22], [false, 22], [true, 15], [false, 15], [true, 10], [false, 10]]) {
+    for (const dy of [0, 12, -12, 20, -20, 30, -30]) for (const [rt, off] of [[true, 22], [false, 22], [true, 15], [false, 15], [true, 10], [false, 10], ...(PS > 1 ? [[true, 6], [false, 6]] : [])]) {
       let y0 = cy + dy - (n - 1) * step / 2; y0 = Math.max(5, Math.min(y0, h - 3 - (n - 1) * step));
       const bx = rt ? cx + off : cx - off;
-      const x0 = rt ? bx - 2.5 : bx - 3.4 - maxw, x1 = rt ? bx + 3.4 + maxw : bx + 2.5, ya = y0 - 3, yb = y0 + (n - 1) * step + 3;
-      const out = x0 < 1 || x1 > W - 1;
+      const x0 = rt ? bx - RR : bx - RR - maxw, x1 = rt ? bx + RR + maxw : bx + RR, ya = y0 - 3, yb = y0 + (n - 1) * step + 3;
+      const out = x0 < (PS > 1 ? -3 : 1) || x1 > W - 1;
       const hit = obox.filter(([a, b, c, d]) => a < x1 && b > x0 && c < yb && d > ya).length;
       cands.push({ rt, bx, y0, score: (out ? 100 : 0) + hit * 10 + Math.abs(dy) * .3 });
     }
@@ -379,9 +381,9 @@ function gPanel(cfg, panel, all, segs, P, hideBox, G) {
     const order = [...c].sort((a, b) => a.p[1] - b.p[1] || a.nums[0] - b.nums[0]);
     return order.map((q, i) => {
       const [x, y] = q.p, by = y0 + i * step, lab = numTxt(q.nums), label = PLACES[q.k].label + (PLACES[q.k].approx ? "≈" : "");
-      const r = lab.length > 2 ? 2.4 : 1.9;
+      const r = (lab.length > 3 && PS > 1 ? 3.4 : lab.length > 2 ? (PS > 1 ? 2.8 : 2.4) : 1.9) * PS;
       return `<path class="g-lead" d="M${x.toFixed(2)},${y.toFixed(2)}L${bx.toFixed(2)},${by.toFixed(2)}"/><circle class="g-pt" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".85"/>` +
-        `<circle class="g-bd" cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="${r}"/><text class="g-pn" x="${bx.toFixed(2)}" y="${(by + .75).toFixed(2)}" style="font-size:${lab.length > 2 ? 1.7 : 2.3}px">${e(lab)}</text>` +
+        `<circle class="g-bd" cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="${r}"/><text class="g-pn" x="${bx.toFixed(2)}" y="${(by + .75 * PS).toFixed(2)}" style="font-size:${(lab.length > 2 && PS == 1 ? 2.2 : 2.5) * PS}px">${e(lab)}</text>` +
         `<text class="g-lb" x="${(right ? bx + r + 1 : bx - r - 1).toFixed(2)}" y="${(by + 1).toFixed(2)}" text-anchor="${right ? "start" : "end"}">${e(label)}</text>`;
     }).join("");
   }).join("");
