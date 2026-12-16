@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { extract } from "./extract.mjs";
-import { mapPage, MAP_CSS, MAP_TEXT, GMAP_CSS } from "./maps.mjs";
+import { mapPage, MAP_CSS, MAP_TEXT, GMAP_CSS, placePage, PLACE_CSS } from "./maps.mjs";
 import { spotPage, SPOT_CSS, SPOT_TEXT } from "./spots.mjs";
 const SPOT_PAGES = { "12/18": [[["taketomi"], "竹富島 攻略", "紅瓦村落 × 水牛車"]], "12/20": [[["naminoue"], "波上宮 攻略", "蓋在海邊懸崖上的神社"], [["kokusai"], "國際通 攻略", "那霸最熱鬧的商店街"]], "12/21": [[["kouri"], "古宇利島 攻略", "海膽蓋飯 × 海洋塔"], [["parco"], "PARCO CITY 攻略", "包車終點的晚餐購物"]] };
 
@@ -547,6 +547,7 @@ article li,article tr,article .card,article .abo>div,article .di-ml div,article 
 article h2,article h3,article h4,article .di-h{break-after:avoid}
 .mapday svg .sb{display:none}
 .spot .body,.spot.one .body{display:block !important}.spot .sc{height:auto !important}article .ab-f{display:none}
+.bkp .bkr{position:relative}.bkp .bkr .pick{position:absolute;top:1.4mm;right:2.4mm;margin:0}.bkp .bkr h4{padding-right:22mm}.bkp .abq{margin-bottom:1.4mm}
 `;
 const DI_CSS = `
 .emp .em .emr{padding:1.1mm .5mm;font-size:10.5pt}.emp .em .emr b{font-size:12pt}.emp .di-h{margin-top:2.4mm}.emp .ad td,.emp .ad th{padding:.7mm 1mm}
@@ -561,16 +562,16 @@ const DI_CSS = `
 const PRE_FILL = [];
 function html3(fontCss = "", pad = 2, fill = []) {
   const body = [
-    cover, flights, prePage,
+    cover, flights, prePage, ...(process.env.BIG == "1" ? [packingBig] : []),
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), mapPage(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
-    packingBig, emgPage,
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), (process.env.ROUTE == "1" ? placePage : mapPage)(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
+    ...(process.env.BIG == "1" ? [] : [packingBig]), emgPage,
     coupons, shopping, japanese,
     ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n").replace(/見右頁/g, process.env.BIG == "1" ? "見方案頁" : "見右頁").replace(/見 DAY (\d) 右頁/g, (m, n) => process.env.BIG == "1" ? `見 DAY ${n} 方案頁` : m);
   return `<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}${process.env.ROUTE == "1" ? PLACE_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
 <body>${body}</body></html>`;
 }
 
@@ -637,7 +638,7 @@ d=p.PdfDocument(sys.argv[1]);print(json.dumps([i+1 for i in range(len(d)) if '�
   if (process.env.BIG == "1") {  // 大字版：每天的時間表都從左頁開始，不夠就補一頁筆記
     for (let k = 0; k < 6; k++) {
       const multi = JSON.parse(execFileSync("python3", ["-c", `import pypdfium2 as p,json,sys
-d=p.PdfDocument(sys.argv[1]);t=[d[i].get_textpage().get_text_range()[:80] for i in range(len(d))];print(json.dumps([('・路線地圖' not in t[i]) for i in range(len(d))]))`, pdfFile]).toString());
+d=p.PdfDocument(sys.argv[1]);t=[d[i].get_textpage().get_text_range()[:80] for i in range(len(d))];print(json.dumps([('・路線地圖' not in t[i] and '・地點卡' not in t[i]) for i in range(len(d))]))`, pdfFile]).toString());
       const odd = tt.findIndex(p => p % 2 == 1 && multi[p]); if (odd < 0) break;  // 只有跨兩頁的時間表才需要從左頁開始
       PRE_FILL.push(D[odd].k); n = count(await render(pad, fill)); tt = where();
     }

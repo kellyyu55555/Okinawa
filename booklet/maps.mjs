@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const GMAP = process.env.GMAP != "0" ? JSON.parse(fs.readFileSync(path.join(here, "gmaps.json"), "utf8")) : null;
+const GQP = fs.existsSync(path.join(here, "gqr_places.json")) ? JSON.parse(fs.readFileSync(path.join(here, "gqr_places.json"), "utf8")) : {};
 const GQR = GMAP ? JSON.parse(fs.readFileSync(path.join(here, "gqr.json"), "utf8")) : null;
 const LAND = JSON.parse(fs.readFileSync(path.join(here, "land.json"), "utf8")).rings;
 const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -290,6 +291,36 @@ export function mapPage(d, n, header) {
   <div class="mkey">${GMAP ? "" : `<span><i class="k car"></i>開車／計程車</span><span><i class="k walk"></i>步行</span>`}${!GMAP && (cfg.extra || []).some(x => x.mode == "ship") ? `<span><i class="k ship"></i>搭船</span>` : ""}${GMAP ? "" : "<span>≈ 位置約略</span>"}<span class="src">${GMAP ? "藍線依實際道路計算（OpenStreetMap／Overture 道路資料），地點為約略位置，導航請掃 QR code 用 Google 地圖・© OpenStreetMap contributors" : "示意圖：直線只表示順序，不是實際道路；米色底的圖只標相對位置・地圖 © OpenStreetMap contributors"}</span></div>
 </article>`;
 }
+
+/* ---------- 不用地圖：地點卡（每個地點一張卡，附 Google 地圖 QR code） ---------- */
+export function placePage(d, n, header) {
+  const cards = [];
+  d.i.forEach((s, i) => {
+    const k = findPlace(s); if (!k) return;
+    const c = cards.find(c => c.k == k);
+    if (c) { c.nums.push(i + 1); c.times.push(s.t); return; }
+    cards.push({ k, nums: [i + 1], times: [s.t], s });
+  });
+  const nm = c => c.k == "port" ? "石垣港離島碼頭（搭船往竹富島）" : PLACES[c.k].label;
+  const from = c => (c.s.tr || "").replace(/（預估）/g, "");
+  const li = c => `<li><div class="pq">${GQP[c.k] ? GQP[c.k].svg : ""}</div><div class="pb"><div class="pt"><b>${c.nums.join("・")}</b><span>${e(c.times.join("／"))}</span></div><div class="pn">${e(nm(c))}</div></div>${from(c) ? `<div class="pf">${e(from(c))}</div>` : ""}</li>`;
+  return `<article class="day mapday placeday">
+  ${header.replace("路線地圖", "地點卡")}
+  <p class="pi">掃 QR code 用 Google 地圖打開・號碼同時間表</p>
+  <ol class="pc">${cards.map(li).join("")}</ol>
+</article>`;
+}
+export const PLACE_CSS = `
+article.placeday p.pi{margin:0 0 1.6mm;color:var(--mu);font-size:12pt !important}
+.placeday .pc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.6mm}
+.placeday .pc li{display:grid;grid-template-columns:14mm 1fr;gap:.6mm 1.6mm;align-items:start;background:#fffaf6;border:1.2px solid #f1d2c8;border-radius:3mm;padding:1.4mm;break-inside:avoid}
+.placeday .pq svg{width:14mm;height:14mm;display:block}
+.placeday .pt{display:flex;align-items:center;gap:1.2mm;flex-wrap:wrap}
+article.placeday .pc .pt b{flex:none;min-width:6.4mm;height:6.4mm;padding:0 1.2mm;border-radius:3.2mm;background:#e0564f;color:#fff;font:700 12pt/6.6mm "Kalam",cursive !important;text-align:center}
+article.placeday .pc .pt span{color:#3f8fc0;font-size:15pt !important}
+article.placeday .pc .pn{font-size:18pt !important;line-height:1.15 !important;margin-top:.4mm}
+article.placeday .pc .pf{grid-column:1/-1;color:var(--mu);font-size:12pt !important;line-height:1.15 !important;border-top:1px dashed #f1d2c8;padding-top:.6mm}
+`;
 
 export const MAP_CSS = `
 .mapday{page-break-before:always}
