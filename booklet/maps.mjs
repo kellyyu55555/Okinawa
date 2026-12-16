@@ -39,7 +39,7 @@ export const PLACES = {
   potama: { re: /牧志|Potama|ポークたまご/, ll: [26.2140, 127.6905], label: "Potama", side: "b" },
   daruma: { re: /達摩寺|達磨/, ll: [26.2152, 127.7230], label: "達摩寺", side: "r" },
   izumo: { re: /出雲大社/, ll: [26.2370, 127.7005], label: "出雲大社", side: "r" },
-  uni: { re: /しらさ/, ll: [26.6984, 128.0268], label: "白沙食堂（海膽蓋飯）", side: "r" },
+  uni: { re: /錦屋/, ll: [26.6978, 128.0262], label: "錦屋（海膽蓋飯）", side: "r" },
   otower: { re: /海洋塔|オーシャンタワー/, ll: [26.7004, 128.0242], label: "古宇利島海洋塔", side: "l" },
   sbux: { re: /星巴克/, ll: [26.5935, 127.9735], label: "星巴克 名護", side: "r" },
   murasaki: { re: /むら咲むら/, ll: [26.4010, 127.7240], label: "村咲村", side: "l" },
