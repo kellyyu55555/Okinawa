@@ -547,7 +547,7 @@ article li,article tr,article .card,article .abo>div,article .di-ml div,article 
 article h2,article h3,article h4,article .di-h{break-after:avoid}
 .mapday svg .sb{display:none}
 .spot .body,.spot.one .body{display:block !important}.spot .sc{height:auto !important}article .ab-f{display:none}
-.bkp .bkr{position:relative}.bkp .bkr .pick{position:absolute;top:1.4mm;right:2.4mm;margin:0}.bkp .bkr h4{padding-right:22mm}.bkp .abq{margin-bottom:1.4mm}
+.bkp .bkr{position:relative}.bkp .bkr .pick{position:absolute;top:1.4mm;right:2.4mm;margin:0}.bkp .bkr h4{max-width:calc(100% - 20mm)}.bkp .abq{margin-bottom:1.4mm}
 `;
 const DI_CSS = `
 .emp .em .emr{padding:1.1mm .5mm;font-size:10.5pt}.emp .em .emr b{font-size:12pt}.emp .di-h{margin-top:2.4mm}.emp .ad td,.emp .ad th{padding:.7mm 1mm}
@@ -559,20 +559,113 @@ const DI_CSS = `
 .di table.bk{font-size:8.6pt}.di .bk td{padding:.7mm 1mm;line-height:1.24}.di .bk td small.cf{display:block;line-height:1.2}.di .bk td .wn{color:var(--red)}.di .bk td b{font-weight:400;color:var(--tx);font-size:10pt}
 .di .nt label{font-size:10.5pt;margin-bottom:.6mm}.di .lgr{font-size:8.8pt;line-height:1.2;margin-bottom:0}.di .lgr .i{width:3.6mm;height:3.6mm}
 `;
+
+/* ---------- 照片風格（THEME=clean）：白底、圓體粗標題＋星星、每天一個顏色的日期圓章、圓角標籤、時間軸、圓形照片、彩色虛線 ---------- */
+const DC = ["#ef7a7a", "#f5a25d", "#eebb3a", "#86c06a", "#64b3dd"], DL = ["#fbd8d6", "#fde3cc", "#fbedc0", "#dcefcf", "#d3eaf7"];
+const THEME = process.env.THEME == "clean";
+const dayTint = i => h => THEME ? h.replace(/<article class="/g, `<article style="--dc:${DC[i]};--dl:${DL[i]}" class="`) : h;
+const CN = "一二三四五六七";
+const themeCover = () => `<article class="cover cv2">
+  <div class="c2-top">TRAVEL BOOK</div>
+  <h1><i>★</i>石垣島・沖繩<i>★</i></h1>
+  <p class="c2-en">ISHIGAKI &amp; OKINAWA　${YEAR}</p>
+  <div class="c2-days">${D.map((d, i) => { const [m, dd] = d.k.split("/"); return `<div style="--dc:${DC[i]};--dl:${DL[i]}"><b>${m}/${dd}</b><span>${e(dayTitle(d)[0])}</span></div>`; }).join("")}</div>
+  <svg class="c2-fly" viewBox="0 0 120 30"><path d="M4 26C30 4 70 2 108 12" fill="none" stroke="#bbb" stroke-width=".8" stroke-dasharray="2.4 2"/><path d="M108 12l-5.5-4.2 1.3-.3 6.6 2.2 4.1-1.1c.9-.2 1.5.2 1.6.7.1.5-.3 1-1.1 1.3l-4.1 1.1-3.8 5.8-1.3.4 1.6-5.2z" fill="#f08c9c"/></svg>
+  <div class="members">${MEMBERS.map((m, i) => `<span style="--dc:${DC[i % 5]}">${e(m)}</span>`).join("")}</div>
+</article>`;
+const themeBack = () => `<article class="back cv2b"><div class="bk-in"><div class="c2-dots">${DC.map(c => `<i style="background:${c}"></i>`).join("")}</div><p><i>★</i>めんそーれ！<i>★</i></p><span>石垣島・沖繩　${YEAR}.12.18 — 12.22</span><small>行程時間與車程多為預估，請以當天地圖 App 與店家公告為準。</small></div></article>`;
+function themeHtml(h) {
+  if (!THEME) return h;
+  return h
+    .replace(/<b>DAY (\d)<\/b><span class="ttd">(\d+)\.(\d+)（(.)）<\/span>/g, (m, n, mm, dd, w) => `<b class="dc">${mm}/${dd}</b><span class="ttd">第${CN[n - 1]}天・星期${w}</span>`)
+    .replace(/<h2 class="gh"><span>DAY (\d) ([^<]*)<\/span><small>(\d+\/\d+)[^<]*<\/small><\/h2>/g, (m, n, t, k) => `<h2 class="gh dh"><b class="dc">${k}</b><span>${t}</span><em>第${CN[n - 1]}天</em></h2>`)
+    .replace(/<h2 class="gh"([^>]*)><span>DAY (\d) ([^<]*)<\/span><small>[^<]*<\/small><\/h2>/g, (m, a, n, t) => `<h2 class="gh dh"${a}><b class="dc">DAY ${n}</b><span>${t}</span></h2>`)
+    .replace(/"Kalam"/g, '"Noto Sans TC"').replace(/font-family:"Noto Sans TC";(font-weight:[^;]*;src:url\("fonts\/Kalam)/g, 'font-family:"Kalam";$1');
+}
+const THEME_CSS = `
+:root{--bg:#fff;--red:#ef7a7a;--pink:#f08c8c;--soft:#e9e9e9;--tx:#4d4d4d;--mu:#9a9a9a;--line:#e6e6e6;--dc:#ef7a7a;--dl:#fbd8d6}
+html,body{background:#fff;color:var(--tx)}@page{background:#fff;@bottom-center{color:#b5b5b5;font-family:"Noto Sans TC"}}
+article h2,article h3,article h4,.tth,.gh span,.ttd,.dc,.tt-t time,.c2-days b{font-family:"Noto Sans TC","Huninn",sans-serif}
+/* 標題：置中粗體＋黃色星星 */
+.gh{justify-content:center;align-items:center;border:0 !important;gap:2.4mm;margin:0 0 4mm !important;padding:0 !important}
+.gh span{color:#3d3d3d !important;font-weight:900;letter-spacing:.14em}
+.gh::before,.gh::after{content:"★";color:#f6c445;font-size:20pt;line-height:1}
+.gh small{display:none}
+.gh.dh{justify-content:flex-start}.gh.dh::before,.gh.dh::after{content:none}
+.gh.dh em{font-style:normal;color:var(--dc);margin-left:auto;font-size:15pt !important;font-weight:700;font-family:"Noto Sans TC"}
+.gh.dh span{color:var(--dc) !important;letter-spacing:.08em}
+/* 日期圓章 */
+b.dc{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14.5mm;height:14.5mm;border-radius:50%;background:var(--dc);color:#fff !important;font-weight:700;font-size:12pt !important;letter-spacing:0;text-shadow:none !important;line-height:1 !important}
+.tth{align-items:center !important;border:0 !important;padding:0 0 1.6mm !important;margin-bottom:2mm !important;background:linear-gradient(var(--dl),var(--dl)) no-repeat 0 100%/100% 1.6px}
+.tth .ttd{color:var(--dc) !important;font-weight:700;letter-spacing:.1em}
+.tth .ttp{color:#9a9a9a !important}
+/* 時間表：一條直線串起每一站 */
+.ttl{position:relative;background:linear-gradient(var(--dl),var(--dl)) no-repeat 27mm 2mm/1.8px calc(100% - 4mm)}
+.ttl li{border:0 !important;background:none !important}
+.ttl li.adj{background:none !important}
+.tt-t time{color:var(--dc) !important;font-weight:700}
+.tt-t .tag,.tag{background:var(--dc) !important;border-radius:99px !important;padding:.3mm 2.4mm !important;color:#fff !important}
+.tt-i{position:relative;z-index:1}.tt-i .i,.tt-i svg{background:#fff;border-radius:50%;box-shadow:0 0 0 1.2mm #fff}
+.tt-b b{color:#3d3d3d}
+.tt-b small{color:#9a9a9a}
+.tt-b em{color:#e2775f}
+/* 圓角彩色標籤 */
+.abq h4,.di-h,.bkr h4{display:inline-block;background:var(--dc);color:#fff !important;border:0 !important;border-radius:4mm;padding:.6mm 4mm !important;margin:0 0 1.6mm !important;font-weight:700}
+.abq h4 b,.bkr h4 b{color:#fff !important}
+.abq,.bkr{background:none !important;border:0 !important;padding:0 !important;margin-bottom:3.2mm !important}
+.abo>div,.ab .abq,.di-ml div{background:#f7f7f7 !important;border:0 !important;border-radius:3mm}
+.abo>div i{background:var(--dc) !important;color:#fff}
+.how span{background:none !important;color:var(--dc) !important;border:1.4px solid var(--dc);border-radius:99px}
+.bk th{color:var(--dc) !important;border-bottom:1.6px solid var(--dl) !important}
+.bk td{border-bottom:1px dashed #e6e6e6 !important}
+.bk-lead{color:var(--dc) !important}
+.di .wxc{background:var(--dl) !important}.di .wxc b,.di .wxc em{color:#5a5a5a !important}
+.mapday .mlg,.placeday .pc li{background:#fff !important;border:1.6px dashed var(--dl) !important}
+.placeday .pt b{background:var(--dc) !important}.placeday .pt span{color:var(--dc) !important}
+.placeday .pc .pf{border-top:1px dashed #e6e6e6 !important}
+/* 景點頁：照片裁成圓形 */
+.spot .sh .st span{color:#3d3d3d !important;font-family:"Noto Sans TC";font-weight:900;letter-spacing:.14em}
+.spot .st .fl{display:none}.spot .sh .st::before,.spot .sh .st::after{content:"★";color:#f6c445;font-size:20pt}
+.spot .ss{background:var(--dl) !important;color:#5a5a5a !important;border-radius:99px !important;transform:none !important}
+.spot .sc{background:none !important;border:0 !important}
+.spot .sch{color:var(--dc) !important;border-bottom:1.6px solid var(--dl) !important}
+.spot img.art,.spot .art{display:block;width:24mm !important;height:24mm !important;border-radius:50% !important;object-fit:cover;margin:0 auto 1.4mm !important}.spot .sh{margin-bottom:1mm !important}.spot svg.art text{display:none}.spot .sch{margin-bottom:1mm !important}.spot .tip{margin-top:1mm !important}
+.spot .tip{background:none !important;border:1.6px dashed var(--dl) !important;border-radius:3mm !important}.spot .tip h5{display:inline-block;background:var(--dc) !important;color:#fff !important;border-radius:99px;padding:0 3mm;font-weight:700}
+.ttl li{padding:.3mm 0 !important}.placeday .pc{gap:1.2mm !important}.placeday p.pi{margin-bottom:1mm !important}
+/* 筆記：彩色虛線＋小圓點 */
+.lines i{border-bottom:2.2px dashed #f6b48a !important;position:relative;margin-left:6mm}
+.lines i::before{content:"";position:absolute;left:-6mm;bottom:-1.6mm;width:3.4mm;height:3.4mm;border-radius:50%;background:#ececec}
+.lines i:nth-child(4n+2){border-color:#a9d38f !important}.lines i:nth-child(4n+3){border-color:#f4a6b5 !important}.lines i:nth-child(4n){border-color:#8fc7e6 !important}
+.pk label i.cb,.cb{border-color:var(--dc) !important;border-radius:1mm}
+/* 封面、封底 */
+.cv2{padding:34mm 14mm 0 !important;background:#fff}
+.cv2 .c2-top{letter-spacing:.5em;color:#b5b5b5;font:700 12pt "Noto Sans TC"}
+.cv2 h1{margin:7mm 0 0;font:900 28pt/1.2 "Noto Sans TC";color:#3d3d3d;letter-spacing:.12em;display:flex;align-items:center;gap:3mm}
+.cv2 h1 i,.cv2b p i{font-style:normal;color:#f6c445;font-size:20pt}
+.cv2 .c2-en{margin:3mm 0 0;letter-spacing:.3em;color:#9a9a9a;font:700 12pt "Noto Sans TC"}
+.cv2 .c2-days{display:flex;gap:4mm;margin-top:16mm}
+.cv2 .c2-days div{display:flex;flex-direction:column;align-items:center;gap:2mm;width:20mm}
+.cv2 .c2-days b{display:flex;align-items:center;justify-content:center;width:15mm;height:15mm;border-radius:50%;background:var(--dc);color:#fff;font-size:12.5pt}
+.cv2 .c2-days span{color:#666;font-size:12pt;line-height:1.3;text-align:center}
+.cv2 .c2-fly{width:110mm;margin-top:10mm}
+.cv2 .members{bottom:18mm}.cv2 .members span{border:0 !important;background:var(--dc);color:#fff !important;font-size:12pt !important}
+.cv2b{background:#fff}.cv2b .bk-in p{font:900 26pt "Noto Sans TC" !important;color:#3d3d3d !important;letter-spacing:.1em;display:flex;gap:3mm;align-items:center}
+.cv2b .bk-in span{color:#9a9a9a !important}.cv2b .c2-dots{display:flex;gap:3mm}.cv2b .c2-dots i{width:5mm;height:5mm;border-radius:50%}
+`;
 const PRE_FILL = [];
 function html3(fontCss = "", pad = 2, fill = []) {
   const body = [
-    cover, flights, prePage, ...(process.env.BIG == "1" ? [packingBig] : []),
+    (THEME ? themeCover() : cover), flights, prePage, ...(process.env.BIG == "1" ? [packingBig] : []),
     ...D.flatMap((d, i) => { const sp = SPOT_PAGES[d.k] || []; const [mm, dd] = d.k.split("/");
       const mh = `<header class="tth"><b>DAY ${i + 1}</b><span class="ttd">${mm}.${dd}（${e(d.w)}）</span><span class="ttp">${e(dayTitle(d)[0])}・路線地圖</span></header>`;
-      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), (process.env.ROUTE == "1" ? placePage : mapPage)(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])]; }),
+      return [...(PRE_FILL.includes(d.k) ? [fillerPage] : []), ttPage(d, i + 1), (process.env.ROUTE == "1" ? placePage : mapPage)(d, i + 1, mh), ...(d.k == process.env.MERGE ? [abPage(d, i + 1).replace('class="guide ab"', 'class="guide ab di"').replace(/<\/article>$/, dayInfo(d, i + 1).replace(/^[\s\S]*?<\/h2>/, '<h2 class="gh" style="margin-top:4mm"><span>DAY ' + (i + 1) + ' 當天資訊</span><small>' + d.k + ' INFO</small></h2>').replace(/<\/article>\s*$/, '') + '</article>')] : [abPage(d, i + 1), dayInfo(d, i + 1)]), ...(BACKUP[d.k] ? [backupPage(d, i + 1)] : []), ...sp.map(a => spotPage(...a)), ...(fill.includes(d.k) ? [notesPage(fill.indexOf(d.k) + 1)] : [])].map(dayTint(i)); }),
     ...(process.env.BIG == "1" ? [] : [packingBig]), emgPage,
     coupons, shopping, japanese,
-    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), back].join("\n").replace(/見右頁/g, process.env.BIG == "1" ? "見方案頁" : "見右頁").replace(/見 DAY (\d) 右頁/g, (m, n) => process.env.BIG == "1" ? `見 DAY ${n} 方案頁` : m);
-  return `<!DOCTYPE html>
+    ...Array.from({ length: pad }, (_, i) => notesPage(fill.length + i + 1)), (THEME ? themeBack() : back)].join("\n").replace(/見右頁/g, process.env.BIG == "1" ? "見方案頁" : "見右頁").replace(/見 DAY (\d) 右頁/g, (m, n) => process.env.BIG == "1" ? `見 DAY ${n} 方案頁` : m);
+  return themeHtml(`<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>石垣島・沖繩 旅遊手冊（A5）</title>
-<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}${process.env.ROUTE == "1" ? PLACE_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
-<body>${body}</body></html>`;
+<style>${fontCss}</style><style>${CSS}${DETAIL_CSS}${MAP_CSS}${SPOT_CSS}${LAYOUT_CSS}${GMAP_CSS}${DI_CSS}${process.env.WHITE == "1" ? WHITE_CSS : ""}${process.env.BIG == "1" ? BIG_CSS : ""}${process.env.ROUTE == "1" ? PLACE_CSS : ""}${THEME ? THEME_CSS : ""}</style>${process.env.BIG == "1" ? "<style>@page{@bottom-center{font-size:12pt}}</style>" : ""}</head>
+<body>${body}</body></html>`);
 }
 
 function html(fontCss = "", pad = 0) {
@@ -591,26 +684,29 @@ async function fonts(text) {
   const chars = [...new Set(text)].filter(c => c.codePointAt(0) > 31).sort().join("");
   const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
   const out = [];
-  for (const [fam, w] of [["Huninn", "400"], ["Kalam", "700"]]) {
+  for (const [fam, w] of [["Huninn", "400"], ["Kalam", "700"], ...(THEME ? [["Noto Sans TC", "700"]] : [])]) {
     const sub = fam == "Kalam" ? chars.replace(/[^\x20-\x7e·・—]/g, "") : chars;
     const h = crypto.createHash("md5").update(sub).digest("hex").slice(0, 8);
-    const file = path.join(dir, `${fam}-${w}-${h}.woff2`);
-    if (!fs.existsSync(file)) {
+    const fn = fam.replace(/ /g, ""), sdir = path.join(dir, `${fn}-${w}-${h}`), idx = path.join(sdir, "faces.json");
+    // Google Fonts 現在會把字型切成很多片（每片有 unicode-range），全部下載下來
+    if (!fs.existsSync(idx)) {
       try {
-        const css = await (await fetch(`https://fonts.googleapis.com/css2?family=${fam}:wght@${w}&text=${encodeURIComponent(sub)}`, { headers: { "User-Agent": UA } })).text();
-        const url = (css.match(/url\((https:[^)]+)\)/) || [])[1];
-        if (!url) throw new Error("no font url");
-        fs.writeFileSync(file, Buffer.from(await (await fetch(url)).arrayBuffer()));
-        for (const f of fs.readdirSync(dir)) if (f.startsWith(`${fam}-${w}-`) && f !== path.basename(file)) fs.unlinkSync(path.join(dir, f));
+        const css = await (await fetch(`https://fonts.googleapis.com/css2?family=${fam.replace(/ /g, "+")}:wght@${w}&text=${encodeURIComponent(sub)}`, { headers: { "User-Agent": UA } })).text();
+        const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(m => ({ url: (m[1].match(/url\((https:[^)]+)\)/) || [])[1], range: (m[1].match(/unicode-range:\s*([^;]+);/) || [])[1] })).filter(f => f.url);
+        if (!faces.length) throw new Error("no font url");
+        fs.mkdirSync(sdir, { recursive: true });
+        await Promise.all(faces.map(async (f, i) => { f.file = `${i}.woff2`; fs.writeFileSync(path.join(sdir, f.file), Buffer.from(await (await fetch(f.url)).arrayBuffer())); }));
+        fs.writeFileSync(idx, JSON.stringify(faces.map(({ file, range }) => ({ file, range }))));
+        for (const f of fs.readdirSync(dir)) if (f.startsWith(`${fn}-${w}-`) && f !== path.basename(sdir)) fs.rmSync(path.join(dir, f), { recursive: true });
       } catch (x) {
-        const old = fs.readdirSync(dir).find(f => f.startsWith(`${fam}-${w}-`));
+        const old = fs.readdirSync(dir).find(f => f.startsWith(`${fn}-${w}-`) && fs.existsSync(path.join(dir, f, "faces.json")));
         console.warn(`⚠️ 無法下載 ${fam} 字型（${x.message}）${old ? "，改用舊的子集" : "，改用系統字型"}`);
         if (!old) continue;
-        out.push(`@font-face{font-family:"${fam}";font-weight:${w == "700" ? "100 900" : "100 900"};src:url("fonts/${old}") format("woff2")}`);
+        for (const f of JSON.parse(fs.readFileSync(path.join(dir, old, "faces.json"), "utf8"))) out.push(`@font-face{font-family:"${fam}";font-weight:100 900;src:url("fonts/${old}/${f.file}") format("woff2")${f.range ? `;unicode-range:${f.range}` : ""}}`);
         continue;
       }
     }
-    out.push(`@font-face{font-family:"${fam}";font-weight:100 900;src:url("fonts/${path.basename(file)}") format("woff2")}`);
+    for (const f of JSON.parse(fs.readFileSync(idx, "utf8"))) out.push(`@font-face{font-family:"${fam}";font-weight:100 900;src:url("fonts/${path.basename(sdir)}/${f.file}") format("woff2")${f.range ? `;unicode-range:${f.range}` : ""}}`);
   }
   return out.join("\n");
 }
